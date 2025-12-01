@@ -25,6 +25,12 @@ namespace PresentationLayer.Extensions
             {
                 options.ClientId = configuration.GoogleConfig.ClientId;
                 options.ClientSecret = configuration.GoogleConfig.ClientSecret;
+                options.Events.OnRemoteFailure = context =>
+                {
+                    context.Response.Redirect("/Auth/Login?error=Google authentication failed. Please try again or use email login.");
+                    context.HandleResponse();
+                    return Task.CompletedTask;
+                };
             });
 
             return services;

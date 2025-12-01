@@ -1,4 +1,5 @@
-﻿using BusinessLogicLayer.DTOs;
+﻿using BusinessLogicLayer.Commons;
+using BusinessLogicLayer.DTOs;
 using BusinessLogicLayer.Interfaces.Services.UserServices;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -8,11 +9,15 @@ using System.Security.Claims;
 
 namespace PresentationLayer.Controllers
 {
-    public class AuthController(IAuthService authService) : Controller
+    public class AuthController(IAuthService authService, AppConfiguration configuration) : Controller
     {
         [HttpGet]
-        public IActionResult Login()
+        public IActionResult Login(string? error = null)
         {
+            if (!string.IsNullOrEmpty(error))
+            {
+                TempData["error"] = error;
+            }
             return View();
         }
 
@@ -56,7 +61,7 @@ namespace PresentationLayer.Controllers
         public async Task<IActionResult> Logout()
         {
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-            return Redirect("https://localhost:8081");
+            return Redirect(configuration.GuestAppConfig.BaseUrl);
         }
 
         [HttpGet]
@@ -71,19 +76,25 @@ namespace PresentationLayer.Controllers
         [HttpGet]
         public async Task<IActionResult> GoogleResponse()
         {
-            var result = await HttpContext.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-            var claims = result.Principal?.Identities.FirstOrDefault()?.Claims;
-
-            var email = claims?.FirstOrDefault(c => c.Type == ClaimTypes.Email)?.Value;
-
-            if (string.IsNullOrEmpty(email))
-            {
-                TempData["error"] = "Email or password is incorrect.";
-                return RedirectToAction("Login", "Auth");
-            }
-
             try
             {
+                var result = await HttpContext.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+
+                if (!result.Succeeded)
+                {
+                    TempData["error"] = "Google authentication failed. Please try again.";
+                    return RedirectToAction("Login", "Auth");
+                }
+
+                var claims = result.Principal?.Identities.FirstOrDefault()?.Claims;
+                var email = claims?.FirstOrDefault(c => c.Type == ClaimTypes.Email)?.Value;
+
+                if (string.IsNullOrEmpty(email))
+                {
+                    TempData["error"] = "Unable to retrieve email from Google account.";
+                    return RedirectToAction("Login", "Auth");
+                }
+
                 var user = await authService.FindEmailAsync(email);
 
                 var appClaims = new List<Claim>
@@ -106,7 +117,12 @@ namespace PresentationLayer.Controllers
             }
             catch (InvalidDataException)
             {
-                TempData["error"] = "Email or password is incorrect.";
+                TempData["error"] = "Email not found in system. Please contact administrator.";
+                return RedirectToAction("Login", "Auth");
+            }
+            catch (Exception)
+            {
+                TempData["error"] = "An error occurred during Google login. Please try again.";
                 return RedirectToAction("Login", "Auth");
             }
         }

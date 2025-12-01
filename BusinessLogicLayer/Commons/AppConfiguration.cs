@@ -7,6 +7,8 @@
         public ImgBBConfig ImgBBConfig { get; set; } = null!;
         public GoogleConfig GoogleConfig { get; set; } = null!;
         public VietQrConfig VietQrConfig { get; set; } = null!;
+        public GuestAppConfig GuestAppConfig { get; set; } = null!;
+        public StaffAppConfig StaffAppConfig { get; set; } = null!;
     }
 
     #region DatabaseConfig
@@ -23,6 +25,8 @@
     {
         public string Email { get; set; } = string.Empty;
         public string Password { get; set; } = string.Empty;
+        public string SmtpHost { get; set; } = "smtp.gmail.com";
+        public int SmtpPort { get; set; } = 587;
     }
     #endregion
 
@@ -47,6 +51,20 @@
         public string BankId { get; set; } = string.Empty;
         public string AccountNo { get; set; } = string.Empty;
         public string Template { get; set; } = string.Empty;
+    }
+    #endregion
+
+    #region GuestAppConfig
+    public class GuestAppConfig
+    {
+        public string BaseUrl { get; set; } = "https://localhost:8081";
+    }
+    #endregion
+
+    #region StaffAppConfig
+    public class StaffAppConfig
+    {
+        public string BaseUrl { get; set; } = "https://localhost:8080";
     }
     #endregion
 }

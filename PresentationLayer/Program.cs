@@ -9,6 +9,6 @@ builder.Services.AddInfrastructureServices(configuration);
 builder.Services.AddWebAPIServices(configuration);
 
 var app = builder.Build();
-app.UseWebAPIServices();
+await app.UseWebAPIServices();
 
 app.Run();

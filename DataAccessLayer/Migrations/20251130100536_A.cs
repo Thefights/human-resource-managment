@@ -771,10 +771,10 @@ namespace DataAccessLayer.Migrations
                 columns: new[] { "Id", "Address", "Email", "Gender", "HireDate", "Image", "Name", "Password", "Phone", "PositionId", "UserStatus" },
                 values: new object[,]
                 {
-                    { 1, "123 Main St, Can Tho", "manager@gmail.com", 1, new DateOnly(2020, 1, 15), "https://i.ibb.co/LdyWHyph/59bae48f-77c6-4f62-8d19-add4a8f16feb-jpg.gif", "Manager", "$2a$12$HGmWzPE6cKrB1RXcqy6W7u3bIEEj5DA7tDKvxVJD3YUOp3prn0yAm", "0912345678", 1, 0 },
-                    { 2, "321 Hoa Binh, Can Tho", "waiter@gmail.com", 2, new DateOnly(2023, 7, 1), "https://i.ibb.co/LdyWHyph/59bae48f-77c6-4f62-8d19-add4a8f16feb-jpg.gif", "Waiter", "$2a$12$HGmWzPE6cKrB1RXcqy6W7u3bIEEj5DA7tDKvxVJD3YUOp3prn0yAm", "0934567890", 2, 0 },
-                    { 3, "789 Nguyen Trai, Can Tho", "marketing@gmail.com", 1, new DateOnly(2022, 3, 10), "https://i.ibb.co/LdyWHyph/59bae48f-77c6-4f62-8d19-add4a8f16feb-jpg.gif", "Marketing", "$2a$12$HGmWzPE6cKrB1RXcqy6W7u3bIEEj5DA7tDKvxVJD3YUOp3prn0yAm", "0901234567", 3, 0 },
-                    { 4, "456 Le Loi, Can Tho", "chef@gmail.com", 2, new DateOnly(2021, 5, 20), "https://i.ibb.co/LdyWHyph/59bae48f-77c6-4f62-8d19-add4a8f16feb-jpg.gif", "Chef", "$2a$12$HGmWzPE6cKrB1RXcqy6W7u3bIEEj5DA7tDKvxVJD3YUOp3prn0yAm", "0987654321", 4, 0 }
+                    { 1, "123 Main St, Can Tho", "manager@gmail.com", 1, new DateOnly(2020, 1, 15), "https://i.ibb.co/LdyWHyph/59bae48f-77c6-4f62-8d19-add4a8f16feb-jpg.gif", "Manager", "$2y$12$d7UDldOjSSP2W1ckNsyCMuqpp7Uh/nmiMkBcqAK9hjQIOCquZCJFe", "0912345678", 1, 0 },
+                    { 2, "321 Hoa Binh, Can Tho", "waiter@gmail.com", 2, new DateOnly(2023, 7, 1), "https://i.ibb.co/LdyWHyph/59bae48f-77c6-4f62-8d19-add4a8f16feb-jpg.gif", "Waiter", "$2y$12$d7UDldOjSSP2W1ckNsyCMuqpp7Uh/nmiMkBcqAK9hjQIOCquZCJFe", "0934567890", 2, 0 },
+                    { 3, "789 Nguyen Trai, Can Tho", "marketing@gmail.com", 1, new DateOnly(2022, 3, 10), "https://i.ibb.co/LdyWHyph/59bae48f-77c6-4f62-8d19-add4a8f16feb-jpg.gif", "Marketing", "$2y$12$d7UDldOjSSP2W1ckNsyCMuqpp7Uh/nmiMkBcqAK9hjQIOCquZCJFe", "0901234567", 3, 0 },
+                    { 4, "456 Le Loi, Can Tho", "chef@gmail.com", 2, new DateOnly(2021, 5, 20), "https://i.ibb.co/LdyWHyph/59bae48f-77c6-4f62-8d19-add4a8f16feb-jpg.gif", "Chef", "$2y$12$d7UDldOjSSP2W1ckNsyCMuqpp7Uh/nmiMkBcqAK9hjQIOCquZCJFe", "0987654321", 4, 0 }
                 });
 
             migrationBuilder.InsertData(

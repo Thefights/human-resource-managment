@@ -21,8 +21,8 @@ namespace BusinessLogicLayer.Commons
             mail.To.Add(email);
             SmtpClient client = new()
             {
-                Port = 587,
-                Host = "smtp.gmail.com",
+                Port = configuration.EmailConfig.SmtpPort,
+                Host = configuration.EmailConfig.SmtpHost,
                 EnableSsl = true,
                 DeliveryMethod = SmtpDeliveryMethod.Network,
                 UseDefaultCredentials = false,

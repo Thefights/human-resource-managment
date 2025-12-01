@@ -1973,7 +1973,7 @@ namespace DataAccessLayer.Migrations
                             HireDate = new DateOnly(2020, 1, 15),
                             Image = "https://i.ibb.co/LdyWHyph/59bae48f-77c6-4f62-8d19-add4a8f16feb-jpg.gif",
                             Name = "Manager",
-                            Password = "$2a$12$HGmWzPE6cKrB1RXcqy6W7u3bIEEj5DA7tDKvxVJD3YUOp3prn0yAm",
+                            Password = "$2y$12$d7UDldOjSSP2W1ckNsyCMuqpp7Uh/nmiMkBcqAK9hjQIOCquZCJFe",
                             Phone = "0912345678",
                             PositionId = 1,
                             UserStatus = 0
@@ -1987,7 +1987,7 @@ namespace DataAccessLayer.Migrations
                             HireDate = new DateOnly(2023, 7, 1),
                             Image = "https://i.ibb.co/LdyWHyph/59bae48f-77c6-4f62-8d19-add4a8f16feb-jpg.gif",
                             Name = "Waiter",
-                            Password = "$2a$12$HGmWzPE6cKrB1RXcqy6W7u3bIEEj5DA7tDKvxVJD3YUOp3prn0yAm",
+                            Password = "$2y$12$d7UDldOjSSP2W1ckNsyCMuqpp7Uh/nmiMkBcqAK9hjQIOCquZCJFe",
                             Phone = "0934567890",
                             PositionId = 2,
                             UserStatus = 0
@@ -2001,7 +2001,7 @@ namespace DataAccessLayer.Migrations
                             HireDate = new DateOnly(2022, 3, 10),
                             Image = "https://i.ibb.co/LdyWHyph/59bae48f-77c6-4f62-8d19-add4a8f16feb-jpg.gif",
                             Name = "Marketing",
-                            Password = "$2a$12$HGmWzPE6cKrB1RXcqy6W7u3bIEEj5DA7tDKvxVJD3YUOp3prn0yAm",
+                            Password = "$2y$12$d7UDldOjSSP2W1ckNsyCMuqpp7Uh/nmiMkBcqAK9hjQIOCquZCJFe",
                             Phone = "0901234567",
                             PositionId = 3,
                             UserStatus = 0
@@ -2015,7 +2015,7 @@ namespace DataAccessLayer.Migrations
                             HireDate = new DateOnly(2021, 5, 20),
                             Image = "https://i.ibb.co/LdyWHyph/59bae48f-77c6-4f62-8d19-add4a8f16feb-jpg.gif",
                             Name = "Chef",
-                            Password = "$2a$12$HGmWzPE6cKrB1RXcqy6W7u3bIEEj5DA7tDKvxVJD3YUOp3prn0yAm",
+                            Password = "$2y$12$d7UDldOjSSP2W1ckNsyCMuqpp7Uh/nmiMkBcqAK9hjQIOCquZCJFe",
                             Phone = "0987654321",
                             PositionId = 4,
                             UserStatus = 0

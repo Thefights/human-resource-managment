@@ -1,4 +1,7 @@
-﻿namespace PresentationLayer.Extensions
+﻿using DataAccessLayer.Data;
+using Microsoft.EntityFrameworkCore;
+
+namespace PresentationLayer.Extensions
 {
     public static class DefaultExtension
     {
@@ -11,8 +14,12 @@
             return services;
         }
 
-        public static WebApplication UseDefaultServices(this WebApplication app)
+        public static async Task<WebApplication> UseDefaultServices(this WebApplication app)
         {
+            using var scope = app.Services.CreateScope();
+            var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            await context.Database.MigrateAsync();
+
             if (!app.Environment.IsDevelopment())
             {
                 app.UseExceptionHandler("/Home/Error");

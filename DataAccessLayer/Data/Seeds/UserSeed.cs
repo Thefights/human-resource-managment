@@ -10,14 +10,14 @@ namespace DataAccessLayer.Data.Seeds
         {
             var entities = new List<User>
             {
-                //All password are hashed with the same password "Ok@1234"
+                //All password are hashed with the same password "Admin@1234"
                 new User
                 {
                     Id = 1,
                     Image="https://i.ibb.co/LdyWHyph/59bae48f-77c6-4f62-8d19-add4a8f16feb-jpg.gif",
                     Name = "Manager",
                     Email = "manager@gmail.com",
-                    Password = "$2y$12$vf5Ej46U9JUusxMjudh4MeInPmlCQCltzYJWmJ6t06JxmdmXIVlY2",
+                    Password = "$2y$12$d7UDldOjSSP2W1ckNsyCMuqpp7Uh/nmiMkBcqAK9hjQIOCquZCJFe",
                     Phone = "0912345678",
                     Gender = GenderEnum.Male,
                     Address = "123 Main St, Can Tho",
@@ -30,7 +30,7 @@ namespace DataAccessLayer.Data.Seeds
                     Image="https://i.ibb.co/LdyWHyph/59bae48f-77c6-4f62-8d19-add4a8f16feb-jpg.gif",
                     Name = "Waiter",
                     Email = "waiter@gmail.com",
-                    Password = "$2y$12$vf5Ej46U9JUusxMjudh4MeInPmlCQCltzYJWmJ6t06JxmdmXIVlY2",
+                    Password = "$2y$12$d7UDldOjSSP2W1ckNsyCMuqpp7Uh/nmiMkBcqAK9hjQIOCquZCJFe",
                     Phone = "0934567890",
                     Gender = GenderEnum.Female,
                     Address = "321 Hoa Binh, Can Tho",
@@ -43,7 +43,7 @@ namespace DataAccessLayer.Data.Seeds
                     Image="https://i.ibb.co/LdyWHyph/59bae48f-77c6-4f62-8d19-add4a8f16feb-jpg.gif",
                     Name = "Marketing",
                     Email = "marketing@gmail.com",
-                    Password = "$2y$12$vf5Ej46U9JUusxMjudh4MeInPmlCQCltzYJWmJ6t06JxmdmXIVlY2",
+                    Password = "$2y$12$d7UDldOjSSP2W1ckNsyCMuqpp7Uh/nmiMkBcqAK9hjQIOCquZCJFe",
                     Phone = "0901234567",
                     Gender = GenderEnum.Male,
                     Address = "789 Nguyen Trai, Can Tho",
@@ -56,7 +56,7 @@ namespace DataAccessLayer.Data.Seeds
                     Image="https://i.ibb.co/LdyWHyph/59bae48f-77c6-4f62-8d19-add4a8f16feb-jpg.gif",
                     Name = "Chef",
                     Email = "chef@gmail.com",
-                    Password = "$2y$12$vf5Ej46U9JUusxMjudh4MeInPmlCQCltzYJWmJ6t06JxmdmXIVlY2",
+                    Password = "$2y$12$d7UDldOjSSP2W1ckNsyCMuqpp7Uh/nmiMkBcqAK9hjQIOCquZCJFe",
                     Phone = "0987654321",
                     Gender = GenderEnum.Female,
                     Address = "456 Le Loi, Can Tho",

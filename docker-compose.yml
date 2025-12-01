@@ -1,0 +1,31 @@
+services:
+  presentationlayer:
+    image: ${DOCKER_REGISTRY-}presentationlayer
+    build:
+      context: .
+      dockerfile: PresentationLayer/Dockerfile
+    container_name: prn222_presentation
+    environment:
+      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT:-Development}
+      - ASPNETCORE_HTTP_PORTS=${ASPNETCORE_HTTP_PORTS:-8080}
+      - DatabaseConfig__ConnectionString=Server=${DB_SERVER};Database=${DB_NAME};User ID=sa;Password=${SA_PASSWORD};TrustServerCertificate=True;
+      - EmailConfig__Email=${EMAIL_ADDRESS}
+      - EmailConfig__Password=${EMAIL_PASSWORD}
+      - EmailConfig__SmtpHost=${SMTP_HOST:-smtp.gmail.com}
+      - EmailConfig__SmtpPort=${SMTP_PORT:-587}
+      - ImgBBConfig__ApiKey=${IMGBB_API_KEY}
+      - GoogleConfig__ClientId=${GOOGLE_CLIENT_ID}
+      - GoogleConfig__ClientSecret=${GOOGLE_CLIENT_SECRET}
+      - VietQrConfig__BankId=${VIETQR_BANK_ID}
+      - VietQrConfig__AccountNo=${VIETQR_ACCOUNT_NO}
+      - VietQrConfig__Template=${VIETQR_TEMPLATE:-compact}
+      - GuestAppConfig__BaseUrl=${GUEST_APP_URL:-https://localhost:8081}
+      - StaffAppConfig__BaseUrl=${STAFF_APP_URL:-https://localhost:8080}
+    ports:
+      - "${APP_PORT:-5000}:8080"
+    networks:
+      - prn222_network
+
+networks:
+  prn222_network:
+    driver: bridge

@@ -15,9 +15,9 @@ namespace PresentationLayer
             return services;
         }
 
-        public static WebApplication UseWebAPIServices(this WebApplication app)
+        public static async Task<WebApplication> UseWebAPIServices(this WebApplication app)
         {
-            app.UseDefaultServices();
+            await app.UseDefaultServices();
             app.UseMiddlewareServices();
             app.UseSecurityServices();
             app.UseSignalRServices();
