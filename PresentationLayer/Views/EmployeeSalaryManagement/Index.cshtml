@@ -1,0 +1,119 @@
+﻿@using DataAccessLayer.Models.UserSalaries
+@model List<Payroll>
+
+@{
+    ViewData["Title"] = "Employee Salary Management";
+    var currentPeriod = DateTime.Now.ToString("yyyy-MM");
+    var monthYearQuery = Context.Request.Query["monthYear"].ToString();
+    var selectedMonthYear = string.IsNullOrEmpty(monthYearQuery)
+        ? currentPeriod
+        : monthYearQuery;
+}
+
+<h2 class="mb-4">Employee Salary List</h2>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <h6 class="mb-0">
+            <i class="bi bi-funnel"></i> Filters
+            <button class="btn btn-sm btn-outline-secondary float-end" type="button" data-bs-toggle="collapse" data-bs-target="#filterSection">
+                Toggle Filters
+            </button>
+        </h6>
+    </div>
+    <div class="collapse" id="filterSection">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Employee RefNumber</label>
+                    <input type="text" class="form-control" name="refNumber" value="@ViewData["Refnumber"]" placeholder="Search by ref-number...">
+                </div>
+                <div class="mb-3">
+                    <label for="monthYear" class="form-label fw-semibold text-primary">
+                        Period Salary
+                    </label>
+                    <div class="d-flex gap-2">
+                        <input type="month"
+                               id="monthYear"
+                               name="monthYear"
+                               value="@selectedMonthYear"
+                               class="form-control w-auto border-primary shadow-sm"
+                               style="font-style: italic;" />
+                    </div>
+                </div>
+                
+                <div class="col-md-3 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary me-2">
+                        <i class="bi bi-search"></i> Apply Filters
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-clockwise"></i> Reset
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="mb-3"> 
+    @using (Html.BeginForm("CalculateAll", "EmployeeSalaryManagement", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    <button type="submit" class="btn btn-primary mb-3">
+        Calculate Tax, Hours Of Work and Overtime Amount
+    </button>
+}
+    </div>
+
+<table class="table table-bordered table-striped table-hover">
+    <thead>
+        <tr>
+            <th>Employee</th>
+            <th>RefNumber</th>
+            <th>PayRollStatus</th>
+            <th>SalaryPerHour</th>
+            <th>HoursOfWork</th>
+            <th>Tax</th>
+            <th>OvertimeAmount</th>
+            <th>Allowance</th>
+            <th>Deduction</th>
+            <th>BaseSalary</th>
+            <th>FinalSalary</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var entity in Model)
+        {
+            <tr>
+                <td>@entity.User.Name</td>
+                <td>@entity.RefNumber</td>
+                <td>@entity.PayRollStatus</td>
+                <td>@entity.SalaryPerHour</td>
+                <td>@entity.HoursOfWork</td>
+                <td>@entity.TotalTax</td>
+                <td>@entity.OvertimeAmount</td>
+
+                <td>
+                    <partial name="_AllowanceModal" model="entity.Allowances" />
+                </td>
+
+                <td>
+                    <partial name="_DeductionModal" model="entity.Deductions" />
+                </td>
+
+                <td>@entity.GetBaseSalary()</td>
+                <td>@entity.GetFinalSalary()</td>
+                <td>
+                    <a asp-action="Edit"
+                       asp-route-id="@entity.Id"
+                       class="btn btn-sm btn-primary">
+                        Edit
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<partial name="_Pagination" />

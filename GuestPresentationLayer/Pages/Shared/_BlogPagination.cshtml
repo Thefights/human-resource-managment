@@ -1,0 +1,71 @@
+@model GuestPresentationLayer.Pages.Blog.IndexModel
+@{
+    var isPageParsed = int.TryParse(ViewData["Page"]?.ToString(), out int _page);
+    var isEndPageParsed = int.TryParse(ViewData["EndPage"]?.ToString(), out int _endPage);
+    var isChangeParsed = bool.TryParse(ViewData["CanChangePageSize"]?.ToString(), out bool _canChange);
+
+    var currentPage = isPageParsed ? _page : (Model?.Filter?.Page ?? 1);
+    var endPage = isEndPageParsed ? _endPage : 1;
+    var pageSize = ViewData["PageSize"]?.ToString() ?? Model?.Filter?.PageSize.ToString() ?? "8";
+    var canChangePageSize = isChangeParsed ? _canChange : false;
+
+    var pageSizeOptions = new[] { "4", "8", "12", "16" };
+
+    var currentBlogTitle = Model?.Filter?.BlogTitle ?? "";
+}
+
+<script>
+    function changePageSize(selectElement) {
+        const newPageSize = selectElement.value;
+        goToPageBlog(1, newPageSize);
+    }
+
+    function goToPageBlog(page, pageSize) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('Filter.Page', page);
+        url.searchParams.set('Filter.PageSize', pageSize);
+
+        const currentBlogTitle = '@Html.Raw(Json.Serialize(currentBlogTitle))'.replace(/"/g, '');
+
+        if (currentBlogTitle) {
+            url.searchParams.set('Filter.BlogTitle', currentBlogTitle);
+        }
+
+        window.location.href = url.toString();
+    }
+</script>
+
+<div class="mt-4 d-flex @(canChangePageSize ? "justify-content-between" : "justify-content-center") align-items-center">
+    @if (canChangePageSize)
+    {
+        <div class="d-flex justify-content-start align-items-center gap-2">
+            <label class="text-nowrap" for="pageSizeSelect">Page Size:</label>
+            <select class="form-select" id="pageSizeSelect" onchange="changePageSize(this)">
+                @foreach (var sizeOption in pageSizeOptions)
+                {
+                    <option value="@sizeOption" selected="@(sizeOption == pageSize ? "selected" : null)">@sizeOption</option>
+                }
+            </select>
+        </div>
+    }
+
+    <nav aria-label="pagination">
+        <ul class="pagination">
+            <li class="page-item @(currentPage <= 1 ? "disabled" : "")">
+                <a href="?Filter.Page=@(currentPage - 1)&Filter.PageSize=@pageSize&Filter.BlogTitle=@Uri.EscapeDataString(currentBlogTitle)"
+                    class="page-link">Previous</a>
+            </li>
+            @for (int i = 1; i <= endPage; i++)
+            {
+                <li class="page-item @(i == currentPage ? "active" : "")">
+                    <a href="?Filter.Page=@i&Filter.PageSize=@pageSize&Filter.BlogTitle=@Uri.EscapeDataString(currentBlogTitle)"
+                        class="page-link">@i</a>
+                </li>
+            }
+            <li class="page-item @(currentPage >= endPage ? "disabled" : "")">
+                <a href="?Filter.Page=@(currentPage + 1)&Filter.PageSize=@pageSize&Filter.BlogTitle=@Uri.EscapeDataString(currentBlogTitle)"
+                    class="page-link">Next</a>
+            </li>
+        </ul>
+    </nav>
+</div>

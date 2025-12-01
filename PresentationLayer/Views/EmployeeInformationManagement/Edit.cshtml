@@ -1,0 +1,121 @@
+﻿﻿@using DataAccessLayer.Models.Users
+@model User﻿
+@{
+    ViewData["Title"] = "Edit Employee Information";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">Edit Employee</h4>
+            </div>
+            <div class="card-body">
+                <form asp-action="Edit" enctype="multipart/form-data" method="post" class="d-flex flex-column gap-3">
+                    <div>
+                        <label asp-for="Id" class="form-label">Employee ID</label>
+                        <input asp-for="Id" class="form-control" type="number" readonly />
+                    </div>
+
+                    <div>
+                        <label asp-for="Name" class="form-label">Employee Name</label>
+                        <input asp-for="Name" class="form-control" />
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="Email" class="form-label">Employee Email</label>
+                        <input asp-for="Email" class="form-control" />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+
+                    @* Hidden Password *@
+                    <input asp-for="Password" type="hidden" class="form-control" />
+
+                    <div>
+                        <label asp-for="Phone" class="form-label">Employee Phone</label>
+                        <input asp-for="Phone" class="form-control" />
+                        <span asp-validation-for="Phone" class="text-danger"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="Gender" class="form-label">Employee Gender</label>
+                        <select asp-for="Gender" class="form-select" asp-items="ViewBag.Genders" id="Gender">
+                            <option value="">-- Select Gender --</option>
+                        </select>
+                        <span asp-validation-for="Gender" class="text-danger"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="Address" class="form-label">Employee Address</label>
+                        <input asp-for="Address" class="form-control" />
+                        <span asp-validation-for="Address" class="text-danger"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="UserStatus" class="form-label">Employee Status</label>
+                        <select asp-for="UserStatus" class="form-select" asp-items="ViewBag.UserStatuss" id="UserStatus">
+                            <option value="">-- Select Employee Status --</option>
+                        </select>
+                        <span asp-validation-for="UserStatus" class="text-danger"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="PositionId" class="form-label">Employee Position</label>
+                        <select asp-for="PositionId" class="form-select" asp-items="ViewBag.Positions" id="PositionId">
+                            <option value="">-- Select Position --</option>
+                        </select>
+                        <span asp-validation-for="PositionId" class="text-danger"></span>
+                    </div>
+
+                    <!-- Image Upload -->
+                    <div>
+                        <label class="form-label">Image</label>
+                        <input class="form-control" type="file" accept="image/*" name="file" id="file">
+                        <input asp-for="Image" type="hidden" class="form-control" />
+                        <span asp-validation-for="Image" class="text-danger"></span>
+
+                        <img id="fileShow" class="img-fluid rounded mt-2 mx-auto d-block"
+                             src="@Model.Image"
+                             style="height: 200px; min-width: 200px; max-width: 100%; border: 1px solid #000"
+                             onerror="this.style.display='none';">
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Index" class="btn btn-secondary">Back</a>
+                        <button type="submit" class="btn btn-success">Save</button>
+                    </div>
+                </form>
+                <br />
+                @using (Html.BeginForm("ResendPassword", "EmployeeInformationManagement", FormMethod.Post))
+                {
+                    @Html.Hidden("id", Model.Id)
+                    <button type="submit" class="btn btn-warning"> Resend Password (Password will be resend via email. Please check!)</button>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var fileInput = document.querySelector("#file");
+    var imageElement = document.querySelector("#fileShow");
+
+    fileInput.addEventListener("change", function () {
+        if (this.files && this.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                if (e.target.result) {
+                    imageElement.setAttribute("src", e.target.result);
+                    imageElement.style.display = "block";
+                } else {
+                    imageElement.style.display = "none";
+                }
+            };
+            reader.readAsDataURL(this.files[0]);
+        } else {
+            imageElement.style.display = "none";
+        }
+    });
+</script>
+

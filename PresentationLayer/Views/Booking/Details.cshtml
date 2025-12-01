@@ -1,0 +1,449 @@
+﻿@using DataAccessLayer.Models.Bookings
+@using DataAccessLayer.Commons.Enums
+@using BusinessLogicLayer.DTOs
+@using BusinessLogicLayer.Utils
+@using System.Linq
+@model List<BookingDetailDTO>
+
+@{
+    ViewData["Title"] = "Chef - Booking Details";
+    var booking = ViewBag.Booking as Booking;
+    var bookingDetails = Model ?? new List<BookingDetailDTO>();
+}
+
+@if (booking == null)
+{
+    <div class="alert alert-danger">
+        <h4>Error</h4>
+        <p>Booking not found or invalid.</p>
+        <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+    </div>
+    return;
+}
+
+<partial name="_SnackBar" />
+
+<div class="row">
+    @Html.AntiForgeryToken()
+    <div class="col-md-8">
+        <!-- Booking Information Card -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">
+                    <i class="bi bi-clipboard-check"></i> Booking Details - #@booking.Id
+                </h4>
+                <span class="badge @(booking.BookingStatus switch {
+                    BookingStatusEnum.OnBoarding => "bg-warning text-dark",
+                    BookingStatusEnum.Confirmed => "bg-primary",
+                    BookingStatusEnum.Cancelled => "bg-danger",
+                    BookingStatusEnum.Completed => "bg-success",
+                    _ => "bg-secondary"
+                })">@booking.BookingStatus.ToString().SplitCamelCaseWord()</span>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong><i class="bi bi-person"></i> Customer:</strong> @booking.User?.Name<br>
+                        <strong><i class="bi bi-table"></i> Table:</strong> Table @booking.Table?.Number<br>
+                        <strong><i class="bi bi-calendar"></i> Date:</strong> @booking.OrderDate.ToString("MMM dd, yyyy")
+                    </div>
+                    <div class="col-md-6">
+                        <strong><i class="bi bi-clock"></i> Start Time:</strong> @booking.StartTime.ToString("HH:mm")<br>
+                        <strong><i class="bi bi-clock-history"></i> End Time:</strong> @(booking.EndTime?.ToString("HH:mm") ?? "Not set")<br>
+                        <strong><i class="bi bi-info-circle"></i> Status:</strong> @booking.BookingStatus.ToString().SplitCamelCaseWord()
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dishes Management Card -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-cup-hot"></i> Dishes Management
+                    <span class="badge bg-light text-dark ms-2">@bookingDetails.Count items</span>
+                </h5>
+            </div>
+            <div class="card-body">
+                @if (bookingDetails.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width: 80px;">Image</th>
+                                    <th>Dish Name</th>
+                                    <th style="width: 100px;">Quantity</th>
+                                    <th style="width: 120px;">Unit Price</th>
+                                    <th style="width: 120px;">Total Price</th>
+                                    <th style="width: 150px;">Status</th>
+                                    <th style="width: 120px;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var detail in bookingDetails)
+                                {
+                                    <tr class="dish-row" data-dish-id="@detail.DishId">
+                                        <td>
+                                            @if (!string.IsNullOrEmpty(detail.DishImage))
+                                            {
+                                                <img src="@detail.DishImage" alt="@detail.DishName" 
+                                                     class="rounded border"
+                                                     style="width: 60px; height: 60px; object-fit: cover;" 
+                                                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                                                <div class="bg-light rounded d-none align-items-center justify-content-center" 
+                                                     style="width: 60px; height: 60px;">
+                                                    <i class="bi bi-image text-muted"></i>
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <div class="bg-light rounded d-flex align-items-center justify-content-center" 
+                                                     style="width: 60px; height: 60px;">
+                                                    <i class="bi bi-image text-muted"></i>
+                                                </div>
+                                            }
+                                        </td>
+                                        <td>
+                                            <div class="fw-semibold">@detail.DishName</div>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-secondary fs-6">@detail.Quantity</span>
+                                        </td>
+                                        <td>@detail.UnitPrice.ToString("C")</td>
+                                        <td class="fw-bold text-success">@detail.TotalPrice.ToString("C")</td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <select class="form-select form-select-sm me-2 status-select" 
+                                                        data-booking-id="@detail.BookingId" 
+                                                        data-dish-id="@detail.DishId" 
+                                                        style="width: 130px;">
+                                                    @foreach (var status in Enum.GetValues<BookingDetailStatusEnum>())
+                                                    {
+                                                        <option value="@((int)status)" selected="@(detail.Status == status)">
+                                                            @status.ToString().SplitCamelCaseWord()
+                                                        </option>
+                                                    }
+                                                </select>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <button type="button" class="btn btn-sm btn-success update-status-btn" 
+                                                    data-booking-id="@detail.BookingId" 
+                                                    data-dish-id="@detail.DishId"
+                                                    title="Update dish status">
+                                                <i class="bi bi-check"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                            <tfoot class="table-light">
+                                <tr>
+                                    <th colspan="4">Total Amount</th>
+                                    <th class="text-success">@bookingDetails.Sum(d => d.TotalPrice).ToString("C")</th>
+                                    <th colspan="2"></th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-5">
+                        <i class="bi bi-cup text-muted" style="font-size: 3rem;"></i>
+                        <h5 class="text-muted mt-3">No dishes ordered yet</h5>
+                        <p class="text-muted">This booking doesn't have any dishes yet.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <!-- Quick Actions Panel -->
+        <div class="card shadow-sm mb-3">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-lightning"></i> Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                @if (bookingDetails.Any())
+                {
+                    <div class="d-grid gap-2">
+                        <button type="button" class="btn btn-warning btn-sm" onclick="updateAllToStatus(@((int)BookingDetailStatusEnum.InCooking))">
+                            <i class="bi bi-fire"></i> Mark All as Cooking
+                        </button>
+                        <button type="button" class="btn btn-primary btn-sm" onclick="updateAllToStatus(@((int)BookingDetailStatusEnum.Ready))">
+                            <i class="bi bi-check-circle"></i> Mark All as Ready
+                        </button>
+                        <button type="button" class="btn btn-success btn-sm" onclick="updateAllToStatus(@((int)BookingDetailStatusEnum.Served))">
+                            <i class="bi bi-check-all"></i> Mark All as Served
+                        </button>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted">No quick actions available.</p>
+                }
+                
+                <hr>
+                <a asp-action="Index" class="btn btn-secondary btn-sm w-100">
+                    <i class="bi bi-arrow-left"></i> Back to List
+                </a>
+            </div>
+        </div>
+
+        <!-- Status Summary Panel -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-pie-chart"></i> Status Summary</h5>
+            </div>
+            <div class="card-body">
+                @if (bookingDetails.Any())
+                {
+                    var statusGroups = bookingDetails.GroupBy(bd => bd.Status).ToList();
+                    
+                    @foreach (var group in statusGroups)
+                    {
+                        var count = group.Count();
+                        var percentage = (count * 100.0) / bookingDetails.Count;
+                        
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="badge @(group.Key switch {
+                                    BookingDetailStatusEnum.Ordered => "bg-warning text-dark",
+                                    BookingDetailStatusEnum.InCooking => "bg-info",
+                                    BookingDetailStatusEnum.Ready => "bg-primary",
+                                    BookingDetailStatusEnum.Served => "bg-success",
+                                    _ => "bg-secondary"
+                                })">
+                                    @group.Key.ToString().SplitCamelCaseWord()
+                                </span>
+                                <span class="fw-bold">@count</span>
+                            </div>
+                            <div class="progress" style="height: 8px;">
+                                <div class="progress-bar @(group.Key switch {
+                                    BookingDetailStatusEnum.Ordered => "bg-warning",
+                                    BookingDetailStatusEnum.InCooking => "bg-info",
+                                    BookingDetailStatusEnum.Ready => "bg-primary",
+                                    BookingDetailStatusEnum.Served => "bg-success",
+                                    _ => "bg-secondary"
+                                })" 
+                                     role="progressbar" 
+                                     style="width: @percentage%"></div>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p class="text-muted">No dishes to summarize.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Handle individual status update
+    document.querySelectorAll('.update-status-btn').forEach(button => {
+        button.addEventListener('click', function () {
+            const bookingId = this.getAttribute('data-booking-id');
+            const dishId = this.getAttribute('data-dish-id');
+            const selectElement = this.closest('tr').querySelector('.status-select');
+            const selectedStatus = selectElement.value;
+
+            updateDishStatus(bookingId, dishId, selectedStatus, this);
+        });
+    });
+
+    // Handle status select change
+    document.querySelectorAll('.status-select').forEach(select => {
+        select.addEventListener('change', function() {
+            const row = this.closest('tr');
+            const updateBtn = row.querySelector('.update-status-btn');
+            updateBtn.classList.add('btn-warning');
+            updateBtn.innerHTML = '<i class="bi bi-exclamation-triangle"></i>';
+            updateBtn.title = 'Click to save changes';
+        });
+    });
+});
+
+function updateDishStatus(bookingId, dishId, status, button) {
+    // Show loading state
+    button.disabled = true;
+    button.innerHTML = '<i class="bi bi-hourglass-split"></i>';
+
+    fetch('@Url.Action("UpdateBookingDetailStatus")', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+        },
+        body: new URLSearchParams({
+            'bookingId': bookingId,
+            'dishId': dishId,
+            'status': status,
+            '__RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Reset button state
+            button.disabled = false;
+            button.classList.remove('btn-warning');
+            button.classList.add('btn-success');
+            button.innerHTML = '<i class="bi bi-check"></i>';
+            button.title = 'Update dish status';
+            
+            // Show success message
+            showToast('Success', data.message, 'success');
+            
+            // Optionally reload to update summary
+            setTimeout(() => {
+                location.reload();
+            }, 1000);
+        } else {
+            // Reset button state
+            button.disabled = false;
+            button.innerHTML = '<i class="bi bi-x"></i>';
+            showToast('Error', data.message, 'error');
+            
+            setTimeout(() => {
+                button.innerHTML = '<i class="bi bi-check"></i>';
+            }, 2000);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        button.disabled = false;
+        button.innerHTML = '<i class="bi bi-x"></i>';
+        showToast('Error', 'An error occurred while updating status', 'error');
+        
+        setTimeout(() => {
+            button.innerHTML = '<i class="bi bi-check"></i>';
+        }, 2000);
+    });
+}
+
+function updateAllToStatus(status) {
+    const bookingId = @booking.Id;
+    const dishElements = document.querySelectorAll('[data-dish-id]');
+    
+    if (dishElements.length === 0) return;
+    
+    if (!confirm(`Are you sure you want to update all dishes to this status?`)) return;
+
+    let completed = 0;
+    const total = dishElements.length;
+
+    dishElements.forEach(element => {
+        const dishId = element.getAttribute('data-dish-id');
+        const statusSelect = element.querySelector('.status-select');
+        const updateBtn = element.querySelector('.update-status-btn');
+        
+        // Update the select value
+        statusSelect.value = status;
+        
+        // Update the dish status
+        fetch('@Url.Action("UpdateBookingDetailStatus")', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+            },
+            body: new URLSearchParams({
+                'bookingId': bookingId,
+                'dishId': dishId,
+                'status': status,
+                '__RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            completed++;
+            
+            if (data.success) {
+                updateBtn.classList.add('btn-success');
+                updateBtn.innerHTML = '<i class="bi bi-check"></i>';
+            } else {
+                updateBtn.classList.add('btn-danger');
+                updateBtn.innerHTML = '<i class="bi bi-x"></i>';
+            }
+            
+            if (completed === total) {
+                showToast('Bulk Update', 'All dishes have been updated!', 'success');
+                setTimeout(() => {
+                    location.reload();
+                }, 1500);
+            }
+        })
+        .catch(error => {
+            completed++;
+            updateBtn.classList.add('btn-danger');
+            updateBtn.innerHTML = '<i class="bi bi-x"></i>';
+            
+            if (completed === total) {
+                showToast('Bulk Update', 'Some updates failed. Please check individual statuses.', 'warning');
+            }
+        });
+    });
+}
+
+function showToast(title, message, type) {
+    // Simple toast notification - you can replace with your preferred toast library
+    const toast = document.createElement('div');
+    toast.className = `alert alert-${type === 'success' ? 'success' : type === 'error' ? 'danger' : 'warning'} alert-dismissible fade show position-fixed`;
+    toast.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    toast.innerHTML = `
+        <strong>${title}:</strong> ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    document.body.appendChild(toast);
+    
+    setTimeout(() => {
+        if (toast.parentNode) {
+            toast.parentNode.removeChild(toast);
+        }
+    }, 5000);
+}
+</script>
+}
+
+<style>
+    .dish-row {
+        transition: all 0.2s ease;
+    }
+
+    .dish-row:hover {
+        background-color: rgba(0,0,0,0.02);
+    }
+
+    .status-select {
+        transition: all 0.2s ease;
+    }
+
+    .status-select:focus {
+        box-shadow: 0 0 0 0.2rem rgba(0,123,255,.25);
+    }
+
+    .update-status-btn {
+        transition: all 0.2s ease;
+    }
+
+    .update-status-btn:hover {
+        transform: scale(1.1);
+    }
+
+    .progress {
+        border-radius: 10px;
+    }
+
+    .progress-bar {
+        border-radius: 10px;
+    }
+</style>

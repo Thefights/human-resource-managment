@@ -1,0 +1,59 @@
+﻿@model IEnumerable<DataAccessLayer.Models.UserSalaries.Allowance>
+
+@{
+    var modalId = "allowanceModal_" + Model.FirstOrDefault()?.Id;
+}
+
+@if (Model.Any(d => d.AllowanceAmount > 0))
+{
+    <button type="button" class="btn btn-info btn-sm"
+            data-bs-toggle="modal" data-bs-target="#@modalId">
+        View
+    </button>
+
+    <div class="modal fade" id="@modalId" tabindex="-1"
+         aria-labelledby="allowanceModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5">Allowance Record</h1>
+                    <button type="button" class="btn-close"
+                            data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <table class="table table-sm table-striped table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var entity in Model)
+                            {
+                                <tr>
+                                    <td>@entity.AllowanceType</td>
+                                    <td>@entity.AllowanceAmount</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                    <span>
+                        Total Allowance:
+                        @Model.Sum(a => a.AllowanceAmount)
+                    </span>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary"
+                            data-bs-dismiss="modal">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <span>No allowance</span>
+}

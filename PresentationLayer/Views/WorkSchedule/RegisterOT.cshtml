@@ -1,0 +1,52 @@
+﻿@model DataAccessLayer.Models.UserAttendances.OvertimeRequest
+
+@{
+    ViewBag.Title = "Register Overtime";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">Register Over Time</h4>
+                </div>
+                <div class="card-body">
+                    <form asp-action="RegisterOT" method="post">
+                        <div class="row mb-3 align-items-center">
+                            <div class="mb-3">
+                                <label asp-for="OverTimeDate" class="form-label">OverTimeDate</label>
+                                <input asp-for="OverTimeDate" class="form-control" type="date" placeholder="Enter OverTimeDate" />
+                                <span asp-validation-for="OverTimeDate" class="text-danger"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="StartTime" class="form-label">StartTime</label>
+                                <input asp-for="StartTime" class="form-control" type="time" asp-format="{0:HH:mm}" min="17:00" max="24:00" placeholder="Enter start time" />
+                                <span asp-validation-for="StartTime" class="text-danger"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="EndTime" class="form-label">EndTime</label>
+                                <input asp-for="EndTime" class="form-control" type="time" asp-format="{0:HH:mm}" min="17:00" max="24:00" placeholder="Enter end time" />
+                                <span asp-validation-for="EndTime" class="text-danger"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Reason" class="form-label">Reason</label>
+                                <input asp-for="Reason" class="form-control" type="text" placeholder="Enter Reason" />
+                                <span asp-validation-for="Reason" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="Index" class="btn btn-secondary">Back</a>
+                            <button type="submit" class="btn btn-success">Create</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+

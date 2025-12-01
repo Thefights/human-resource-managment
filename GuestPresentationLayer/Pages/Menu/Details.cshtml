@@ -1,0 +1,54 @@
+﻿@page
+@model GuestPresentationLayer.Pages.Menu.DetailsModel
+@{
+    ViewData["Title"] = "Dish Details";
+    Layout = "_Layout";
+}
+
+<link rel="stylesheet" href="~/css/menu-detail.css" />
+
+<body>
+    <div class="details-fullscreen-wrapper">
+        <!-- Header -->
+        <div class="details-header">
+            <span class="details-category">@Model.Dish.DishCategory?.Name</span>
+            <h1 class="details-title">@Model.Dish.Name</h1>
+        </div>
+        <!-- Main Content Full Width -->
+        <div class="details-main-content">
+            <!-- Image Section -->
+            <div class="details-image-section">
+                <div class="details-image-box">
+                    @if (!string.IsNullOrEmpty(Model.Dish.Image))
+                    {
+                        <img src="@Model.Dish.Image" alt="@Model.Dish.Name" />
+                    }
+                    else
+                    {
+                        <div class="details-no-image">
+                            <div class="details-no-image-icon">🍽️</div>
+                            <span class="details-no-image-text">No Image Available</span>
+                        </div>
+                    }
+                </div>
+            </div>
+            <!-- Info Section -->
+            <div class="details-info-section">
+                <div class="details-price">
+                    $@Model.Dish.Price.ToString("N2") <span>USD</span>
+                </div>
+                <div class="details-desc-label">Description</div>
+                <div class="details-desc-box">
+                    @(string.IsNullOrEmpty(Model.Dish.Description) ? "No description available for this dish." :
+                                        Model.Dish.Description)
+                </div>
+                <a asp-page="./Index" class="details-back-btn">
+                    ← Back to List
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+
+
+                                       

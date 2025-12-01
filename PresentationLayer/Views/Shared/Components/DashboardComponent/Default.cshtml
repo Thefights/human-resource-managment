@@ -1,0 +1,44 @@
+﻿@model Dictionary<string, object>
+
+@if (!Model.Any())
+{
+    <script>
+        window.location.href = "/Auth/Login";
+    </script>
+}
+else
+{
+    @foreach (var item in Model)
+    {
+        var splitDisplayName = item.Key.Split("+");
+        var icon = splitDisplayName[0];
+        var displayName = splitDisplayName[1];
+
+        if (item.Value is Dictionary<string, string> subItems)
+        {
+            <div class="sidebar-menu-container">
+                <a class="sidebar-item"
+                   data-bs-toggle="collapse"
+                   href="#collapse-@displayName"
+                   onclick="setActiveSidebarMenu(this)">
+                    <i class="bi bi-@icon sidebar-item-icon"></i>
+                    <p class="sidebar-item-text">@displayName</p>
+                    <i class="bi bi-chevron-down"></i>
+                </a>
+                <ul class="sidebar-menu collapse dropdown-item z-3" id="collapse-@displayName">
+                    @foreach (var subItem in subItems)
+                    {
+                        <li><a class="sidebar-menu-item" href="@subItem.Value">@subItem.Key</a></li>
+                    }
+                </ul>
+            </div>
+        }
+        else
+        {
+            <a class="sidebar-item" href="@item.Value">
+                <i class="bi bi-@icon sidebar-item-icon"></i>
+                <p class="sidebar-item-text">@displayName</p>
+            </a>
+        }
+    }
+}

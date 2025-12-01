@@ -1,0 +1,115 @@
+@using DataAccessLayer.Commons.Enums
+@using DataAccessLayer.Models.Bookings
+@model List<Booking>
+
+@{
+    ViewData["Title"] = "Kitchen Booking Orders";
+    var filterType = ViewData["FilterType"]?.ToString() ?? "today";
+    var currentDate = ViewData["CurrentDate"] != null ? (DateTime)ViewData["CurrentDate"] : DateTime.Now;
+}
+
+<partial name="_SnackBar" />
+
+<!-- Filter Controls -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h6 class="mb-0"><i class="bi bi-funnel"></i> Order Filters</h6>
+    </div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Filter by Time Period</label>
+                <select id="filterSelect" class="form-select" onchange="filterBookings()">
+                    <option value="today" selected="@(filterType == "today")">Today's Orders</option>
+                    <option value="week" selected="@(filterType == "week")">This Week</option>
+                    <option value="year" selected="@(filterType == "year")">This Year</option>
+                    <option value="all" selected="@(filterType == "all")">All Orders</option>
+                </select>
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+                <button type="button" class="btn btn-outline-secondary" onclick="refreshBookings()">
+                    <i class="bi bi-arrow-clockwise"></i> Refresh
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Booking Orders Display -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">
+            <i class="bi bi-clipboard-check"></i>
+            Kitchen Orders - @(filterType.ToUpper()) 
+            <small class="text-muted">(@currentDate.ToString("MMM dd, yyyy"))</small>
+            <span class="badge bg-primary ms-2">@Model.Count orders</span>
+        </h5>
+    </div>
+    <div class="card-body">
+        <div id="bookingListContainer">
+            <partial name="_BookingList" model="Model" />
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function filterBookings() {
+            const filterType = document.getElementById('filterSelect').value;
+            window.location.href = `@Url.Action("Index")?filterType=${filterType}`;
+        }
+
+        function refreshBookings() {
+            location.reload();
+        }
+
+        function updateBookingDetailStatus(bookingId, dishId, status) {
+            if (confirm('Are you sure you want to update the status of this dish?')) {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '@Url.Action("UpdateBookingDetailStatus")';
+                
+                const bookingIdInput = document.createElement('input');
+                bookingIdInput.type = 'hidden';
+                bookingIdInput.name = 'bookingId';
+                bookingIdInput.value = bookingId;
+                
+                const dishIdInput = document.createElement('input');
+                dishIdInput.type = 'hidden';
+                dishIdInput.name = 'dishId';
+                dishIdInput.value = dishId;
+                
+                const statusInput = document.createElement('input');
+                statusInput.type = 'hidden';
+                statusInput.name = 'status';
+                statusInput.value = status;
+
+                const tokenInput = document.createElement('input');
+                tokenInput.type = 'hidden';
+                tokenInput.name = '__RequestVerificationToken';
+                tokenInput.value = document.querySelector('input[name="__RequestVerificationToken"]').value;
+                
+                form.appendChild(bookingIdInput);
+                form.appendChild(dishIdInput);
+                form.appendChild(statusInput);
+                form.appendChild(tokenInput);
+                
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+
+        // Auto-refresh every 30 seconds for real-time updates
+        setInterval(function() {
+            const filterType = document.getElementById('filterSelect').value;
+            fetch(`@Url.Action("GetBookingsByFilter")?filterType=${filterType}`)
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById('bookingListContainer').innerHTML = html;
+                })
+                .catch(error => console.error('Error refreshing bookings:', error));
+        }, 30000);
+    </script>
+}
+
+@Html.AntiForgeryToken()

@@ -1,0 +1,75 @@
+﻿﻿@using BusinessLogicLayer.DTOs
+@model UpsertPositionDTO
+@{
+    ViewData["Title"] = "Edit Position";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">Edit Position</h4>
+            </div>
+            <div class="card-body">
+                <form asp-action="EditWithDto" enctype="multipart/form-data" method="post" class="d-flex flex-column gap-3">
+                    <div>
+                        <label asp-for="Id" class="form-label">ID</label>
+                        <input asp-for="Id" class="form-control" type="number" readonly />
+                    </div>
+
+                    <div>
+                        <label asp-for="Name" class="form-label">Name</label>
+                        <input asp-for="Name" class="form-control" />
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                    </div>
+                    <div>
+                        <label asp-for="Description" class="form-label">Description</label>
+                        <input asp-for="Description" class="form-control" />
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+                    <div>
+                        <label asp-for="HourlyRate" class="form-label">Hourly Rate</label>
+                        <input asp-for="HourlyRate" class="form-control" type="number" />
+                        <span asp-validation-for="HourlyRate" class="text-danger"></span>
+                    </div>
+                    <div>
+                        <label class="form-label">Permissions</label>
+                        <span asp-validation-for="DefaultPermission" class="text-danger"></span>
+                        <div class="border rounded p-3">
+                            @if (ViewData["ListController"] is List<string> controllers)
+                            {
+                                for (int i = 0; i < controllers.Count; i++)
+                                {
+                                    var controllerName = $"/{controllers[i]}";
+                                    var perm = Model.PermissionInputs.FirstOrDefault(per => per.Route == controllerName);
+
+                                    <div class="form-check d-flex align-items-center gap-3 mb-2">
+                                        <input type="checkbox" checked="@(perm != null)" name="PermissionInputs[@i].Selected" class="form-check-input" id="perm_@i" />
+                                        <label for="perm_@i" class="form-check-label me-3 flex-grow-1">@controllerName</label>
+
+                                        <input type="hidden" name="PermissionInputs[@i].Route" value="@controllerName" />
+
+                                        <div class="form-check">
+                                            <input type="checkbox" name="PermissionInputs[@i].CanWrite" checked="@(!string.IsNullOrWhiteSpace(perm?.CanWrite))" class="form-check-input" id="write_@i" />
+                                            <label for="write_@i" class="form-check-label">Can Write</label>
+                                        </div>
+
+                                        <div class="form-check">
+                                            <input type="radio" checked="@(Model.DefaultPermission == controllerName)" name="DefaultPermission" value="@controllerName" class="form-check-input" id="default_@i" />
+                                            <label for="default_@i" class="form-check-label">Default</label>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Index" class="btn btn-secondary">Back</a>
+                        <button type="submit" class="btn btn-success">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,266 @@
+﻿.dashboard-content-body {
+    padding: 0;
+    overflow: hidden;
+}
+
+.chat-container {
+    display: flex;
+    height: 100%;
+    width: 100%;
+}
+
+.chat-sidebar {
+    width: 30%;
+    padding: 1.5rem;
+    background-color: var(--bg-light-gray-color);
+    height: 100%;
+    border-right: var(--divider-color) 1px solid;
+}
+
+.chat-sidebar-search {
+    background: var(--violet-color);
+    border-radius: 0.25rem;
+    padding: 5px;
+}
+
+.chat-sidebar-body {
+    display: flex;
+    flex-grow: 1;
+    flex-direction: column;
+    overflow: auto;
+    min-height: 0
+}
+
+.chat-sidebar-item {
+    display: flex;
+    justify-content: start;
+    align-items: start;
+    gap: 8px;
+    padding: 15px 10px;
+    cursor: pointer;
+    &:hover
+
+{
+    background: var(--bg-gray-color);
+}
+
+&.active {
+    background: var(--bg-gray-color);
+}
+
+}
+
+.chat-sidebar-item-content {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    & .chat-sidebar-item-content-name
+
+{
+    font-weight: 600;
+}
+
+& .chat-sidebar-item-content-message {
+    color: var(--text-gray-color);
+    font-size: 0.875rem;
+    font-weight: 400;
+}
+
+}
+
+.chat-sidebar-item-time {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    height: 100%;
+    & p
+
+{
+    white-space: nowrap;
+    color: var(--text-gray-color);
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+& .badge {
+    font-size: 0.675rem;
+    opacity: 0.75;
+}
+
+}
+
+.chat-main {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    & > *
+
+{
+    padding: 10px;
+}
+
+}
+
+.chat-main-header {
+    display: flex;
+    justify-content: start;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg-light-gray-color);
+}
+
+.chat-main-body {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    overflow: auto;
+    gap: 10px;
+}
+
+.chat-message {
+    display: flex;
+    justify-content: start;
+    align-items: start;
+    max-width: 45%;
+    gap: 10px;
+    & .dropdown
+
+{
+    opacity: 0;
+}
+
+&:hover .dropdown {
+    opacity: 1;
+}
+
+}
+
+.chat-message.self {
+    flex-direction: row-reverse;
+    margin-left: auto;
+    & .chat-message-details
+
+{
+    border-radius: 12px 0 12px 12px;
+    background: var(--bg-blue-color);
+    color: var(--text-white-color);
+    & .chat-message-details-header .chat-message-user
+
+{
+    color: var(--text-white-color);
+}
+
+& .chat-message-details-header .chat-message-time {
+    color: var(--text-gray-white-color);
+}
+
+}
+}
+
+.chat-message-details {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-gray-color);
+    padding: 20px 15px;
+    border-radius: 0 12px 12px 12px;
+    gap: 5px;
+}
+
+.chat-message-details-header {
+    display: flex;
+    justify-content: start;
+    align-items: center;
+    gap: 10px;
+    & .chat-message-user
+
+{
+    font-weight: 600;
+}
+
+& .chat-message-time {
+    color: var(--text-gray-color);
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+}
+
+.chat-message-details-content {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.chat-message-details-content-image-group {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    & > img
+
+{
+    width: calc(50% - 2.5px);
+    border-radius: 4px;
+}
+
+&:has(img:only-child) img {
+    width: 100%;
+}
+
+}
+
+.chat-main-footer {
+    background: var(--bg-light-gray-color);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 10px;
+}
+
+.chat-main-footer-input {
+    display: flex;
+    justify-content: start;
+    align-items: center;
+    gap: 10px;
+    & input
+
+{
+    flex-grow: 1;
+}
+
+}
+
+.chat-main-footer-image-holder {
+    height: 80px;
+    padding-top: 10px;
+    align-items: center;
+    gap: 15px;
+    display: none;
+    &.active
+
+{
+    display: flex;
+}
+
+& .chat-main-footer-image {
+    position: relative;
+    & img
+
+{
+    width: 80px;
+    height: 80px;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+& .btn {
+    position: absolute;
+    top: -10px;
+    right: -15px;
+    z-index: 1;
+}
+
+}
+}

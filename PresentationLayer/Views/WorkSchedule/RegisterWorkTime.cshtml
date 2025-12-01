@@ -1,0 +1,136 @@
+﻿    @using DataAccessLayer.Models.UserAttendances
+    @model List<WorkSchedule>
+
+    @{
+        ViewBag.Title = "Registered Work Schedules";
+        // Calculate week start (Monday)
+        var currentYear = DateTime.Now.Year;
+        var currentWeek = System.Globalization.ISOWeek.GetWeekOfYear(DateTime.Today);
+
+        var jan1 = new DateTime(currentYear, 1, 1);
+        var daysOffset = DayOfWeek.Monday - jan1.DayOfWeek;
+        var firstMonday = jan1.AddDays(daysOffset);
+        var weekStartDate = firstMonday.AddDays((currentWeek - 1) * 7);
+
+        var scheduleByDay = Model
+            .Where(ws => ws.WorkDate.HasValue)
+            .GroupBy(ws => ws.WorkDate!.Value)
+            .ToDictionary(
+                g => g.Key,
+                g => g.OrderBy(ws => ws.Shift!.StartTime).ToList()
+            );
+    }
+
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="fw-bold mb-0">
+                <i class="bi bi-calendar-week"></i>
+                Work Schedule - Week @currentWeek, @currentYear
+            </h2>
+            <a asp-action="CreateWorkSchedule" class="btn btn-primary btn-sm">
+                <i class="bi bi-plus-circle"></i> Register Work Shift
+            </a>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <!-- Week Days Row -->
+                <div class="row mb-2 g-2">
+                    @for (int i = 0; i < 7; i++)
+                    {
+                        var currentDay = weekStartDate.AddDays(i);
+                        var isToday = currentDay.Date == DateTime.Now.Date;
+                        <div class="col text-center">
+                            <div class="px-2 pt-2 pb-1 rounded fw-semibold @((isToday ? "bg-primary text-white" : "bg-light"))"
+                                 style="min-width:110px;">
+                                <span style="font-size:15px;">@currentDay.ToString("dddd")</span><br />
+                                <span class="small">@currentDay.ToString("dd-MM")</span>
+                            </div>
+                        </div>
+                    }
+                </div>
+                <!-- Work Shift Badges -->
+                <div class="row g-2">
+                    @for (int i = 0; i < 7; i++)
+                    {
+                        var currentDay = weekStartDate.AddDays(i);
+                        var currentDate = DateOnly.FromDateTime(currentDay);
+
+                        var daySchedules = scheduleByDay.ContainsKey(currentDate)
+                        ? scheduleByDay[currentDate]
+                        : new List<WorkSchedule>();
+
+                        var isToday = currentDay.Date == DateTime.Now.Date;
+
+                        <div class="col">
+                            <div class="day-attendance-cell w-100 border rounded mx-auto d-flex flex-column align-items-center p-2 gap-2 @((isToday) ? "border-primary border-2" : "")"
+                                 style="min-height: 75px; background: #f8f9fa;">
+                                @if (daySchedules.Any())
+                                {
+                                    @foreach (var ws in daySchedules)
+                                    {
+                                        var shift = ws.Shift;
+                                        if (shift != null)
+                                        {
+                                            var shiftName = shift.Name?.ToLowerInvariant() ?? "";
+                                            var shiftColorClass = shiftName switch
+                                            {
+                                                var s when s.Contains("morning") => "bg-warning text-dark",
+                                                var s when s.Contains("afternoon") => "bg-secondary text-white",
+                                                var s when s.Contains("night") => "bg-dark text-white",
+                                                _ => "bg-secondary text-white"
+                                            };
+                                            <div class="d-flex align-items-center mb-2 position-relative">
+                                                <span class="badge d-block @shiftColorClass" style="font-weight:600; font-size:1rem; min-width:144px;">
+                                                    <i class="bi bi-clock me-1"></i>
+                                                    @shift.StartTime.ToString("HH:mm") - @shift.EndTime.ToString("HH:mm")
+                                                </span>
+                                                <form asp-action="DeleteWorkSchedule" method="post" asp-route-id="@ws.Id" class="ms-2 mb-0" style="display:inline;">
+                                                    @Html.AntiForgeryToken()
+                                                    <button type="submit" class="btn btn-link text-danger btn-sm p-0"
+                                                            title="Cancel this work shift"
+                                                            onclick="return confirm('Are you sure to cancel this work schedule?');"
+                                                            style="font-size:1.2em;line-height:1;">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+
+                                                </form>
+                                            </div>
+                                        }
+                                    }
+
+                                }
+                                else
+                                {
+                                    <div class="text-center text-muted" style="font-size:0.96em; min-height:28px;"><small>No schedule</small></div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .day-attendance-cell {
+            background-color: #f8f9fa;
+            min-height: 75px;
+            transition: background-color 0.2s;
+        }
+            .day-attendance-cell:hover {
+                background-color: #e2e6ea;
+            }
+        .badge {
+            font-size: 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            padding: 9px 15px 9px 12px;
+            margin-bottom: 2px;
+            border: 0;
+            box-shadow: 0 1px 3px #0001;
+        }
+        .border-primary {
+            box-shadow: 0 0 2px 1.5px #0d6efd44 !important;
+        }
+    </style>

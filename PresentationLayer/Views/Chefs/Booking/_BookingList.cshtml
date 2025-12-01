@@ -1,0 +1,229 @@
+@using DataAccessLayer.Commons.Enums
+@using DataAccessLayer.Models.Bookings
+@model List<Booking>
+
+@if (Model.Any())
+{
+    <!-- Summary Stats -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-center bg-primary text-white">
+                <div class="card-body">
+                    <i class="bi bi-clipboard-data display-6"></i>
+                    <h5>@Model.Count</h5>
+                    <small>Total Orders</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center bg-warning text-dark">
+                <div class="card-body">
+                    <i class="bi bi-clock display-6"></i>
+                    <h5>@Model.SelectMany(b => b.BookingDetails).Count(bd => bd.BookingDetailStatus == BookingDetailStatusEnum.Ordered)</h5>
+                    <small>Pending Orders</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center bg-info text-white">
+                <div class="card-body">
+                    <i class="bi bi-fire display-6"></i>
+                    <h5>@Model.SelectMany(b => b.BookingDetails).Count(bd => bd.BookingDetailStatus == BookingDetailStatusEnum.InCooking)</h5>
+                    <small>In Cooking</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center bg-success text-white">
+                <div class="card-body">
+                    <i class="bi bi-check-circle display-6"></i>
+                    <h5>@Model.SelectMany(b => b.BookingDetails).Count(bd => bd.BookingDetailStatus == BookingDetailStatusEnum.Ready)</h5>
+                    <small>Ready to Serve</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Booking Orders -->
+    <div class="row">
+        @foreach (var booking in Model.OrderBy(b => b.OrderDate).ThenBy(b => b.StartTime))
+        {
+            var isToday = booking.OrderDate == DateOnly.FromDateTime(DateTime.Now);
+            var statusColorClass = booking.BookingStatus switch
+            {
+                BookingStatusEnum.OnBoarding => "border-warning",
+                BookingStatusEnum.Confirmed => "border-info",
+                BookingStatusEnum.Completed => "border-success",
+                BookingStatusEnum.Cancelled => "border-danger",
+                _ => "border-secondary"
+            };
+
+            <div class="col-12 mb-3">
+                <div class="card @statusColorClass @(isToday ? "shadow-lg" : "")">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-0">
+                                <i class="bi bi-calendar-event"></i> Booking #@booking.Id
+                                @if (isToday)
+                                {
+                                    <span class="badge bg-primary ms-2">TODAY</span>
+                                }
+                            </h6>
+                            <small class="text-muted">
+                                @booking.OrderDate.ToString("MMM dd, yyyy") at @booking.StartTime.ToString("HH:mm")
+                                | Table @booking.TableId
+                                | Customer: @(booking.User?.Name)
+                            </small>
+                        </div>
+                        <div>
+                            <span class="badge @(booking.BookingStatus switch
+                            {
+                                BookingStatusEnum.OnBoarding => "bg-warning text-dark",
+                                BookingStatusEnum.Confirmed => "bg-success",
+                                BookingStatusEnum.Completed => "bg-success",
+                                BookingStatusEnum.Cancelled => "bg-danger",
+                                _ => "bg-secondary"
+                            })">
+                                @booking.BookingStatus
+                            </span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        @if (booking.BookingDetails.Any())
+                        {
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Dish</th>
+                                            <th>Quantity</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var detail in booking.BookingDetails.OrderBy(bd => bd.Dish?.Name))
+                                        {
+                                            var detailStatusColorClass = detail.BookingDetailStatus switch
+                                            {
+                                                BookingDetailStatusEnum.Ordered => "text-warning",
+                                                BookingDetailStatusEnum.InCooking => "text-info",
+                                                BookingDetailStatusEnum.Ready => "text-success",
+                                                BookingDetailStatusEnum.Served => "text-muted",
+                                                _ => "text-secondary"
+                                            };
+
+                                            <tr>
+                                                <td>
+                                                    <strong>@detail.Dish?.Name</strong>
+                                                    @if (!string.IsNullOrEmpty(detail.Dish?.Description))
+                                                    {
+                                                        <br><small class="text-muted">@detail.Dish.Description</small>
+                                                    }
+                                                </td>
+                                                <td>
+                                                    <span class="badge bg-secondary">@detail.Quantity</span>
+                                                </td>
+                                                <td>
+                                                    <span class="badge @(detail.BookingDetailStatus switch
+                                                    {
+                                                        BookingDetailStatusEnum.Ordered => "bg-warning text-dark",
+                                                        BookingDetailStatusEnum.InCooking => "bg-info",
+                                                        BookingDetailStatusEnum.Ready => "bg-success",
+                                                        BookingDetailStatusEnum.Served => "bg-secondary",
+                                                        _ => "bg-light text-dark"
+                                                    })">
+                                                        <i class="bi @(detail.BookingDetailStatus switch
+                                                        {
+                                                            BookingDetailStatusEnum.Ordered => "bi-clock",
+                                                            BookingDetailStatusEnum.InCooking => "bi-fire",
+                                                            BookingDetailStatusEnum.Ready => "bi-check-circle",
+                                                            BookingDetailStatusEnum.Served => "bi-check-all",
+                                                            _ => "bi-question"
+                                                        })"></i>
+                                                        @detail.BookingDetailStatus
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    @if (detail.BookingDetailStatus != BookingDetailStatusEnum.Served)
+                                                    {
+                                                        <div class="btn-group" role="group">
+                                                            @if (detail.BookingDetailStatus == BookingDetailStatusEnum.Ordered)
+                                                            {
+                                                                <button type="button" class="btn btn-sm btn-info" 
+                                                                        onclick="updateBookingDetailStatus(@booking.Id, @detail.DishId, @((int)BookingDetailStatusEnum.InCooking))"
+                                                                        title="Start Cooking">
+                                                                    <i class="bi bi-fire"></i>
+                                                                </button>
+                                                            }
+                                                            @if (detail.BookingDetailStatus == BookingDetailStatusEnum.InCooking)
+                                                            {
+                                                                <button type="button" class="btn btn-sm btn-success" 
+                                                                        onclick="updateBookingDetailStatus(@booking.Id, @detail.DishId, @((int)BookingDetailStatusEnum.Ready))"
+                                                                        title="Mark as Ready">
+                                                                    <i class="bi bi-check-circle"></i>
+                                                                </button>
+                                                            }
+                                                            @if (detail.BookingDetailStatus == BookingDetailStatusEnum.Ready)
+                                                            {
+                                                                <button type="button" class="btn btn-sm btn-secondary" 
+                                                                        onclick="updateBookingDetailStatus(@booking.Id, @detail.DishId, @((int)BookingDetailStatusEnum.Served))"
+                                                                        title="Mark as Served">
+                                                                    <i class="bi bi-check-all"></i>
+                                                                </button>
+                                                            }
+                                                        </div>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="text-muted">
+                                                            <i class="bi bi-check-all"></i> Completed
+                                                        </span>
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="text-center text-muted py-3">
+                                <i class="bi bi-exclamation-circle"></i> No dishes in this booking
+                            </div>
+                        }
+                    </div>
+                    @if (booking.BookingDetails.Any())
+                    {
+                        <div class="card-footer">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <small class="text-muted">
+                                        <i class="bi bi-basket"></i> Total Items: @booking.GetTotalBookingQuantity()
+                                    </small>
+                                </div>
+                                <div class="col-md-6 text-end">
+                                    <small class="text-muted">
+                                        <i class="bi bi-currency-dollar"></i> Total: @booking.GetTotalBookingPrice().ToString("F2")
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="text-center py-5">
+        <i class="bi bi-inbox display-1 text-muted"></i>
+        <h4 class="text-muted mt-3">No Orders Found</h4>
+        <p class="text-muted">There are no booking orders for the selected time period.</p>
+        <button type="button" class="btn btn-outline-primary" onclick="refreshBookings()">
+            <i class="bi bi-arrow-clockwise"></i> Refresh
+        </button>
+    </div>
+}

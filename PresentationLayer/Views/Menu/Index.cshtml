@@ -1,0 +1,116 @@
+﻿@using DataAccessLayer.Models.Dishes
+@model List<Dish>
+@{
+    ViewData["Title"] = "Menu";
+    ViewData["CanChangePageSize"] = false;
+    Layout = "_Layout";
+
+    var name = ViewData["Name"]?.ToString() ?? string.Empty;
+    var category = ViewData["Category"]?.ToString() ?? string.Empty;
+}
+
+<link href="~/lib/bootstrap/dist/css/razor.slider.css" rel="stylesheet" />
+<link href="~/css/menu-index.css" rel="stylesheet" />
+
+@* Shop Start  *@
+<div class="container-fluid fruite">
+    <div class="container py-5">
+        <h1 class="mb-4 text-center fw-bold text-shadow" style="font-size: 40px">Yama Restaurant Menu</h1>
+        @* Search *@
+        <div class="row g-4 mb-4">
+            <div class="col-xl-3">
+                <form method="get" class="input-group w-100 mx-auto d-flex">
+                    <input type="search" name="name" class="form-control p-3 fw-bold" placeholder="Dish name..." value="@name">
+                    <button type="submit" class="input-group-text p-3"><i class="bi bi-search"></i></button>
+                </form>
+            </div>
+        </div>
+        @* End search *@
+        <div class="row g-4">
+            @* Sidebar  *@
+            <div class="col-lg-3">
+                <div class="row g-4">
+                    <div class="col-lg-12">
+                        <h4>Categories</h4>
+                        <ul class="list-unstyled fruite-categorie">
+                            <li>
+                                <div class="d-flex justify-content-between fruite-name">
+                                    <a href="?category=@Uri.EscapeDataString("")&name=@name">
+                                        <i class="fas fa-list-ul me-2"></i>
+                                        All Dishes
+                                    </a>
+                                    <span>(@(ViewData["TotalCount"] ?? 0))</span>
+                                </div>
+                            </li>
+                            @if (ViewData["ListCategoryName"] is List<string> listCategoryName)
+                            {
+                                foreach (var categoryName in listCategoryName)
+                                {
+                                    <li>
+                                        <div class="d-flex justify-content-between fruite-name">
+                                            <a href="?category=@categoryName&name=@name">
+                                                <i class="fas fa-drumstick-bite me-2"></i>
+                                                @categoryName
+                                            </a>
+                                        </div>
+                                    </li>
+                                }
+                            }
+                        </ul>
+                    </div>
+                    <ul class="razor-slider">
+                        <li><img src="@Url.Content("~/images/dish/image1.jpg")" alt="1.jpg" /></li>
+                        <li><img src="@Url.Content("~/images/dish/image6.jpg")" alt="1.jpg" /></li>
+                        <li><img src="@Url.Content("~/images/dish/image2.jpg")" alt="2.jpg" /></li>
+                        <li><img src="@Url.Content("~/images/dish/image7.jpg")" alt="3.jpg" /></li>
+                        <li><img src="@Url.Content("~/images/dish/image3.jpg")" alt="1.jpg" /></li>
+                        <li><img src="@Url.Content("~/images/dish/image8.jpg")" alt="1.jpg" /></li>
+                        <li><img src="@Url.Content("~/images/dish/image4.jpg")" alt="4.jpg" /></li>
+                        <li><img src="@Url.Content("~/images/dish/image9.jpg")" alt="1.jpg" /></li>
+                        <li><img src="@Url.Content("~/images/dish/image5.jpg")" alt="5.jpg" /></li>
+                        <li><img src="@Url.Content("~/images/dish/image10.jpg")" alt="1.jpg" /></li>
+                    </ul>
+                </div>
+            </div>
+            @* Product Grid  *@
+            <div class="col-lg-9">
+                <div class="row g-4 justify-content-start">
+                    @foreach (var dish in Model)
+                    {
+                        <div class="col-md-6 col-lg-6 col-xl-4">
+                            <div class="rounded position-relative fruite-item">
+                                <div class="fruite-img" style="height: 200px; overflow: hidden;">
+                                    <a asp-controller="Menu"
+                                       asp-action="Details"
+                                       asp-route-id="@dish.Id">
+                                        <img src="@dish.Image" class="img-fluid w-100 h-100 object-fit-cover rounded-top" alt="@dish.Name" />
+                                    </a>
+                                </div>
+                                <div class="text-white bg-secondary px-3 py-1 rounded position-absolute" style="top: 10px; left: 10px;">@dish.DishCategory.Name</div>
+                                <div class="p-4 border border-secondary border-top-0 rounded-bottom">
+                                    <h4 class="dish-name fw-bold" title="dish-name" style="font-size: 20px">@dish.Name</h4>
+                                    <p class="text-truncate" style="height: 60px;" title="@dish.Description">
+                                        @(dish.Description.Length > 100 ? dish.Description.Substring(0, 100) + "..." : dish.Description)
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+                <partial name="~/Views/Shared/_Pagination.cshtml" />
+                @* End product grid *@
+            </div>
+        </div>
+    </div>
+</div>
+@* Shop End  *@
+
+@* Have to put slider in sector to run after layout and it workkkkk *@
+@section Scripts {
+    <script src="@Url.Content("~/js/razorslider/razor.slider.jquery.js")"></script>
+    <script>
+        $(document).ready(function () {
+                $('.razor-slider').razorslider();
+        });
+    </script>
+}

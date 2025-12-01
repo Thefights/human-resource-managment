@@ -1,0 +1,58 @@
+﻿@{
+    var isPageParsed = int.TryParse(ViewData["Page"]?.ToString(), out int _page);
+    var isEndPageParsed = int.TryParse(ViewData["EndPage"]?.ToString(), out int _endPage);
+    var isChangeParsed = bool.TryParse(ViewData["CanChangePageSize"]?.ToString(), out bool _canChange);
+
+    var currentPage = isPageParsed ? _page : 1;
+    var endPage = isEndPageParsed ? _endPage : 1;
+    var pageSize = ViewData["PageSize"]?.ToString() ?? "10";
+    var canChangePageSize = isChangeParsed ? _canChange : true;
+
+    var pageSizeOptions = new[] { "5", "10", "20", "50" };
+}
+
+<script>
+    function changePageSize(selectElement) {
+        const newPageSize = selectElement.value;
+        goToPage(1, newPageSize); 
+    }
+
+    function goToPage(page, pageSize) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('page', page);
+        url.searchParams.set('pagesize', pageSize);
+        window.location.href = url.toString();
+    }
+</script>
+
+<div class="mt-4 d-flex @(canChangePageSize ? "justify-content-between" : "justify-content-center") align-items-center">
+    @if (canChangePageSize)
+    {
+        <div class="d-flex justify-content-start align-items-center gap-2">
+            <label class="text-nowrap" for="pageSizeSelect">Page Size:</label>
+            <select class="form-select" id="pageSizeSelect" onchange="changePageSize(this)">
+                @foreach (var sizeOption in pageSizeOptions)
+                {
+                    <!option value="@sizeOption" @(sizeOption == pageSize ? "selected" : "")>@sizeOption</!option>
+                }
+            </select>
+        </div>
+    }
+
+    <nav aria-label="pagination">
+        <ul class="pagination">
+            <li class="page-item @(currentPage <= 1 ? "disabled" : "")">
+                <a class="page-link" href="javascript:void(0);" onclick="goToPage(@(currentPage - 1), @pageSize)">Previous</a>
+            </li>
+            @for (int i = 1; i <= endPage; i++)
+            {
+                <li class="page-item @(i == currentPage ? "active" : "")">
+                    <a class="page-link" href="javascript:void(0);" onclick="goToPage(@i, @pageSize)">@i</a>
+                </li>
+            }
+            <li class="page-item @(currentPage >= endPage ? "disabled" : "")">
+                <a class="page-link" href="javascript:void(0);" onclick="goToPage(@(currentPage + 1), @pageSize)">Next</a>
+            </li>
+        </ul>
+    </nav>
+</div>

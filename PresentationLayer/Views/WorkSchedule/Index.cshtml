@@ -1,0 +1,270 @@
+﻿@using DataAccessLayer.Models.UserAttendances
+@model List<WorkSchedule>
+
+@{
+    ViewData["Title"] = "My Work Schedule";
+
+    var currentYear = ViewData["CurrentYear"] != null ? (int)ViewData["CurrentYear"] : DateTime.Now.Year;
+    var currentWeek = ViewData["CurrentWeek"] != null ? (int)ViewData["CurrentWeek"] : System.Globalization.ISOWeek.GetWeekOfYear(DateTime.Today);
+    var userId = ViewData["UserId"] != null ? (int)ViewData["UserId"] : 0;
+
+    var jan1 = new DateTime(currentYear, 1, 1);
+    var daysOffset = DayOfWeek.Monday - jan1.DayOfWeek;
+    var firstMonday = jan1.AddDays(daysOffset);
+    var weekStartDate = firstMonday.AddDays((currentWeek - 1) * 7);
+
+    var scheduleByDay = Model
+        .Where(ws => ws.WorkDate.HasValue)
+        .GroupBy(ws => ws.WorkDate!.Value)
+        .ToDictionary(g => g.Key, g => g.ToList());
+
+    var maxWeek = System.Globalization.ISOWeek.GetWeeksInYear(currentYear);
+}
+
+<partial name="_SnackBar" />
+
+<!-- Filter Controls -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h6 class="mb-0"><i class="bi bi-funnel"></i> Time Filters</h6>
+    </div>
+    <div class="card-body">
+        <form method="get" id="filterForm" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">Year</label>
+                <select name="year" id="yearFilter" class="form-select">
+                    @for (int y = currentYear - 2; y <= currentYear + 1; y++)
+                    {
+                        <option value="@y" selected="@(y == currentYear)">@y</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Week</label>
+                <select name="week" id="weekFilter" class="form-select">
+                    @for (int w = 1; w <= maxWeek; w++)
+                    {
+                        <option value="@w" selected="@(w == currentWeek)">Week @w</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary me-2">
+                    <i class="bi bi-search"></i> Filter
+                </button>
+                <button type="button" class="btn btn-outline-secondary" onclick="goToCurrentWeek()">
+                    <i class="bi bi-calendar-day"></i> Current Week
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Schedule Display -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">
+            <i class="bi bi-calendar-week"></i>
+            My Work Schedule - Week @currentWeek, @currentYear
+            <small class="text-muted">(@weekStartDate.ToString("MMM dd") - @weekStartDate.AddDays(6).ToString("MMM dd, yyyy"))</small>
+        </h5>
+    </div>
+    <div class="card-body">
+        @if (Model.Any())
+        {
+            <!-- Week Navigation -->
+            <div class="row mb-3">
+                <div class="col-12 d-flex justify-content-between align-items-center">
+                    <a href="@Url.Action("Index", new { year = currentYear, week = currentWeek - 1 })" 
+                       class="btn btn-outline-primary btn-sm @(currentWeek <= 1 ? "disabled" : "")">
+                        <i class="bi bi-chevron-left"></i> Previous Week
+                    </a>
+                    <span class="badge bg-primary fs-6">Week @currentWeek of @maxWeek</span>
+                    <a href="@Url.Action("Index", new { year = currentYear, week = currentWeek + 1 })" 
+                       class="btn btn-outline-primary btn-sm @(currentWeek >= maxWeek ? "disabled" : "")">
+                        Next Week <i class="bi bi-chevron-right"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Week Days Header -->
+            <div class="row mb-3">
+                @for (int i = 0; i < 7; i++)
+                {
+                    var currentDay = weekStartDate.AddDays(i);
+                    var isToday = currentDay.Date == DateTime.Now.Date;
+                    <div class="col text-center">
+                        <div class="p-3 @(isToday ? "bg-primary text-white" : "bg-light") rounded">
+                            <h6 class="mb-0">@currentDay.ToString("dddd")</h6>
+                            <small>@currentDay.ToString("MMM dd")</small>
+                            @if (isToday)
+                            {
+                                <div><small><i class="bi bi-star-fill"></i> Today</small></div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Schedule Content -->
+            <div class="row">
+                @for (int i = 0; i < 7; i++)
+                {
+                    var currentDay = weekStartDate.AddDays(i);
+                    var currentDateOnly = DateOnly.FromDateTime(currentDay);
+                    var isToday = currentDay.Date == DateTime.Now.Date;
+
+                    var daySchedule = scheduleByDay.ContainsKey(currentDateOnly)
+                        ? scheduleByDay[currentDateOnly]
+                        : new List<WorkSchedule>();
+
+                    <div class="col">
+                        <div class="schedule-day-card border rounded p-3 h-100 @(isToday ? "border-primary" : "")" 
+                             style="min-height: 150px; background-color: @(isToday ? "#f8f9ff" : "#f8f9fa");">
+                            
+                            @if (daySchedule.Any())
+                            {
+                                @foreach (var schedule in daySchedule)
+                                {
+                                    var shift = schedule.Shift;
+                                    var shiftColorClass = shift?.Name?.ToLower() switch
+                                    {
+                                        "morning shift" => "bg-warning text-dark",
+                                        "afternoon shift" => "bg-info text-white", 
+                                        "night shift" => "bg-dark text-white",
+                                        _ => "bg-secondary text-white"
+                                    };
+
+                                    <div class="schedule-entry mb-2">
+                                        <div class="badge @shiftColorClass w-100 p-2">
+                                            <div><strong>@shift?.Name</strong></div>
+                                            <div><i class="bi bi-clock"></i> @shift?.StartTime.ToString("HH:mm") - @shift?.EndTime.ToString("HH:mm")</div>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                            else
+                            {
+                                <div class="text-center text-muted h-100 d-flex align-items-center justify-content-center">
+                                    <div>
+                                        <i class="bi bi-calendar-x display-6"></i>
+                                        <div><small>No schedule</small></div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Schedule Summary -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="card bg-light">
+                        <div class="card-body">
+                            <h6><i class="bi bi-info-circle"></i> Week Summary</h6>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <strong>Total Scheduled Days:</strong> @Model.GroupBy(m => m.WorkDate).Count()
+                                </div>
+                                <div class="col-md-4">
+                                    <strong>Total Shifts:</strong> @Model.Count
+                                </div>
+                                <div class="col-md-4">
+                                    <strong>Shift Types:</strong> @string.Join(", ", Model.Where(m => m.Shift != null).Select(m => m.Shift!.Name).Distinct())
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5">
+                <i class="bi bi-calendar-x display-1 text-muted"></i>
+                <h4 class="mt-3 text-muted">No Schedule Found</h4>
+                <p class="text-muted">You don't have any work schedule for week @currentWeek of @currentYear.</p>
+                <div class="mt-3">
+                    <button type="button" class="btn btn-outline-primary" onclick="goToCurrentWeek()">
+                        <i class="bi bi-calendar-day"></i> Go to Current Week
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function goToCurrentWeek() {
+            const currentYear = new Date().getFullYear();
+            const currentWeek = getWeekNumber(new Date());
+            window.location.href = '@Url.Action("Index")?year=' + currentYear + '&week=' + currentWeek;
+        }
+
+        function getWeekNumber(date) {
+            const firstDayOfYear = new Date(date.getFullYear(), 0, 1);
+            const pastDaysOfYear = (date - firstDayOfYear) / 86400000;
+            return Math.ceil((pastDaysOfYear + firstDayOfYear.getDay() + 1) / 7);
+        }
+
+        // Auto-submit form when filters change
+        document.getElementById('yearFilter').addEventListener('change', function() {
+            document.getElementById('filterForm').submit();
+        });
+
+        document.getElementById('weekFilter').addEventListener('change', function() {
+            document.getElementById('filterForm').submit();
+        });
+
+        // Update week options when year changes
+        document.getElementById('yearFilter').addEventListener('change', function() {
+            const selectedYear = parseInt(this.value);
+            const weekSelect = document.getElementById('weekFilter');
+            const maxWeeks = getWeeksInYear(selectedYear);
+            
+            weekSelect.innerHTML = '';
+            for (let w = 1; w <= maxWeeks; w++) {
+                const option = document.createElement('option');
+                option.value = w;
+                option.textContent = 'Week ' + w;
+                if (w === @currentWeek && selectedYear === @DateTime.Now.Year) {
+                    option.selected = true;
+                }
+                weekSelect.appendChild(option);
+            }
+        });
+
+        function getWeeksInYear(year) {
+            const lastDayOfYear = new Date(year, 11, 31);
+            const weekNumber = getWeekNumber(lastDayOfYear);
+            return weekNumber;
+        }
+    </script>
+}
+
+<style>
+    .schedule-day-card {
+        transition: all 0.2s ease;
+    }
+
+    .schedule-day-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    .schedule-entry .badge {
+        font-size: 0.8rem;
+        line-height: 1.4;
+    }
+
+    .border-primary {
+        border-color: #0d6efd !important;
+        border-width: 2px !important;
+    }
+
+    .bg-orange-500 {
+        background-color: #f97316 !important;
+    }
+</style>

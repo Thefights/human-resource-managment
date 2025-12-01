@@ -1,0 +1,65 @@
+﻿@using BusinessLogicLayer.Utils
+@using DataAccessLayer.Models
+@model Blog
+@{
+	ViewData["Title"] = "Blog Detail";
+	Layout = "_Layout";
+}
+
+<div class="d-flex justify-content-between align-items-start gap-4">
+	<div style="width: 60%">
+		<img src="@Model.Image" alt="Blog#@Model.Id" class="w-100 image-16x9 mb-3" />
+		<div class="card-body">
+			<h2 class="fw-bold">@Model.Title</h2>
+			<div class="d-flex justify-content-between align-items-center my-4">
+				<div class="centered-div gap-2">
+					<i class="bi bi-person"></i>
+					<p class="fw-bold">@Model.User!.Name</p>
+				</div>
+				<div class="centered-div gap-2">
+					<i class="bi bi-clock"></i>
+					<p>@Model.PublicationDate</p>
+				</div>
+				<div class="centered-div gap-2">
+					<i class="bi bi-tags-fill text-black-50"></i>
+					<p>Type: @Model.BlogType.ToString().SplitCamelCaseWord()</p>
+				</div>
+			</div>
+			<div style="text-align:justify">@Html.Raw(Model.Content)</div>
+		</div>
+	</div>
+
+	<div class="p-3" style="width: 40%">
+		<img src="~/images/blog-banner.jpg" class="image-16x9 w-100 box-shadow mb-3" />
+		<div id="recent-post-container" class=" d-flex flex-column">
+			@if (ViewData["RecentBlogs"] is List<Blog> recentBlogs)
+			{
+				@foreach (var recentBlog in recentBlogs)
+				{
+					<div id="recent-post" class="d-flex align-items-center gap-3">
+						<img src="@recentBlog.Image" class="image-16x9" style="width: 30%" />
+						<div class="flex-grow-1 d-flex flex-column gap-4">
+							<a href="/Blog/Details/@recentBlog.Id" class="max-lines-2 fw-bold">
+								@recentBlog.Title
+							</a>
+							<div class="d-flex justify-content-between align-items-center">
+								<p class="fw-light fs-6">
+									<i class="bi bi-clock"></i>
+									@recentBlog.PublicationDate
+								</p>
+								<p class="badge text-bg-primary">
+									@recentBlog.BlogType.ToString().SplitCamelCaseWord()
+								</p>
+							</div>
+						</div>
+					</div>
+
+					@if (recentBlog != recentBlogs.Last())
+					{
+						<hr class="divider" />
+					}
+				}
+			}
+		</div>
+	</div>
+</div>

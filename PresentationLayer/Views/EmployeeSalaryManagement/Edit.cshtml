@@ -1,0 +1,100 @@
+﻿@using BusinessLogicLayer.DTOs.PayrollDTO
+@using DataAccessLayer.Commons.Enums
+@model PayrollUpdateDTO
+
+@{
+    ViewData["Title"] = "Edit Payroll";
+    var allowanceList = Model.Allowances.ToList(); 
+    var deductionList = Model.Deductions.ToList();
+}
+
+<h2>Edit Payroll</h2>
+
+<form asp-action="EditWithDto" method="post" class="mt-4">
+    <input type="hidden" asp-for="Id" />
+
+    <div class="form-group mb-3">
+        <label asp-for="RefNumber" class="form-label"></label>
+        <input asp-for="RefNumber" class="form-control" />
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="SalaryPerHour" class="form-label"></label>
+        <input asp-for="SalaryPerHour" class="form-control" />
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="PayRollStatus" class="form-label"></label>
+        <select asp-for="PayRollStatus" asp-items="@ViewData["PayrollStatus"] as SelectList" class="form-control"></select>
+    </div>
+    <hr />
+    <h4>Allowances</h4>
+    <div class="row">
+        @for (int i = 0; i < allowanceList.Count; i++)
+        {
+            <div class="col-md-6 mb-3 border rounded p-2">
+                <div class="form-check mb-2">
+                    <input type="checkbox"
+                           name="Allowances[@i].IsChecked"
+                           value="true"
+                           class="form-check-input"
+                           @(allowanceList[i].IsChecked ? "checked" : "") />
+                    <input type="hidden" name="Allowances[@i].IsChecked" value="false" />
+
+                    <label class="form-check-label fw-bold">@Enum.GetName(typeof(AllowanceTypeEnum), allowanceList[i].AllowanceType)</label>
+                </div>
+
+                <div class="form-group mb-2">
+                    <label class="form-label">Amount</label>
+                    <input type="text"
+                           name="Allowances[@i].AllowanceAmount"
+                           value="@allowanceList[i].AllowanceAmount"
+                           class="form-control" />
+                </div>
+
+                <input type="hidden" name="Allowances[@i].AllowanceType" value="@((int)allowanceList[i].AllowanceType)" />
+
+            </div>
+        }
+    </div>
+
+    <hr />
+    <h4>Deductions</h4>
+    <div class="row">
+        @for (int i = 0; i < deductionList.Count; i++)
+        {
+            <div class="col-md-6 mb-3 border rounded p-2">
+                <div class="form-check mb-2">
+                    <input type="checkbox"
+                           name="Deductions[@i].IsChecked"
+                           value="true"
+                           class="form-check-input"
+                           @(deductionList[i].IsChecked ? "checked" : "") />
+                    <input type="hidden" name="Deductions[@i].IsChecked" value="false" />
+                    <label class="form-check-label fw-bold">
+                        @Enum.GetName(typeof(DeductionTypeEnum),deductionList[i].DeductionType)
+                    </label>
+                </div>
+                <div class="form-group mb-2">
+                    <label>Amount</label>
+                    <input type="text"
+                           name="Deductions[@i].DeductionAmount"
+                           value="@deductionList[i].DeductionAmount"
+                           class="form-control" />
+                </div>
+                <input type="hidden"
+                       name="Deductions[@i].DeductionType"
+                       value="@((int)deductionList[i].DeductionType)" />
+            </div>
+        }
+    </div>
+
+    <div class="form-group mt-4">
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

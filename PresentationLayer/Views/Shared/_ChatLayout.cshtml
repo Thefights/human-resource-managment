@@ -1,0 +1,55 @@
+﻿@model BusinessLogicLayer.DTOs.ChatConversationsDTO
+@{
+    Layout = "_Dashboard";
+}
+
+<head>
+    <link rel="stylesheet" href="~/css/chat.css" />
+</head>
+
+<div class="chat-container">
+    <div class="chat-sidebar d-flex flex-column gap-3">
+        <h4 class="chat-sidebar-header">Chats</h4>
+        <div class="chat-sidebar-search input-group">
+            <i class="bi bi-search input-group-text bg-transparent border-0"></i>
+            <input type="text"
+                   class="form-control fw-medium bg-transparent border-0 rounded-0"
+                   style="font-size: 0.875rem"
+                   placeholder="Search messages or groups" />
+        </div>
+        <div class="chat-sidebar-body">
+            <div style="max-height: 100%;">
+                @foreach (var conversation in Model.Conversations)
+                {
+                    var isActive = conversation.Id == Model.CurrentConversation?.Id;
+                    var lastMessage = conversation.Messages.LastOrDefault();
+
+                    <div class="chat-sidebar-item @(isActive ? "active" : "")" onclick="window.location.href='/Chat/Details/@conversation.Id'">
+                        <img class="avatar-48"
+                             src="https://i.ibb.co/LdyWHyph/59bae48f-77c6-4f62-8d19-add4a8f16feb-jpg.gif" />
+                        <div class="chat-sidebar-item-content flex-grow-1">
+                            <p class="chat-sidebar-item-content-name">@conversation.Name</p>
+                            <p class="chat-sidebar-item-content-message max-lines-1">
+                                @if (lastMessage != null)
+                                {
+                                    @($"{lastMessage.User?.Name}: {lastMessage.Content}")
+                                }
+                                else
+                                {
+                                    @("No messages yet")
+                                }
+                            </p>
+                        </div>
+                        <div class="chat-sidebar-item-time">
+                            <p>@(lastMessage != null ? lastMessage.CreationDate.ToShortTimeString() : "--:--")</p>
+                            @* <span class="badge rounded-pill text-bg-secondary">01</span> *@
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="chat-main">
+        @RenderBody()
+    </div>
+</div>

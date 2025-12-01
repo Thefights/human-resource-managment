@@ -1,0 +1,63 @@
+﻿@using DataAccessLayer.Commons.Enums
+@model DataAccessLayer.Models.UserAttendances.WorkScheduleTemplate
+
+@{
+    ViewData["Title"] = "Edit Work Schedule Template";
+    var shifts = ViewData["Shifts"] as SelectList ?? new SelectList(Enumerable.Empty<SelectListItem>());
+    var daysOfWeek = ViewData["Days"] as SelectList ?? new SelectList(Enum.GetValues(typeof(WorkScheduleDayEnum)));
+}
+
+<partial name="_SnackBar" />
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">
+            <i class="bi bi-pencil-square"></i> Edit Work Schedule Template
+        </h5>
+    </div>
+    <div class="card-body">
+        <form asp-action="Edit" method="post">
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="UserId" />
+
+            <!-- Avatar + Name -->
+            <div class="mb-3 d-flex align-items-center gap-3">
+                <img src="@Model.User?.Image" alt="User Image"
+                     class="rounded-circle shadow-sm"
+                     style="width: 64px; height: 64px; object-fit: cover;" />
+                <h6 class="mb-0">@Model.User?.Name</h6>
+            </div>
+
+            <!-- Work Schedule Day -->
+            <div class="mb-3">
+                <label asp-for="WorkScheduleDay" class="form-label">Work Day</label>
+                <select asp-for="WorkScheduleDay" class="form-select" asp-items="daysOfWeek">
+                    <option disabled selected value="">-- Select Day --</option>
+                </select>
+                <span asp-validation-for="WorkScheduleDay" class="text-danger"></span>
+            </div>
+
+            <!-- Shift Selection -->
+            <div class="mb-3">
+                <label asp-for="ShiftId" class="form-label">Shift</label>
+                <select asp-for="ShiftId" class="form-select" asp-items="shifts">
+                    <option disabled selected value="">-- Select Shift --</option>
+                </select>
+                <span asp-validation-for="ShiftId" class="text-danger"></span>
+            </div>
+
+            <div class="d-flex justify-content-between">
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left-circle"></i> Back
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save"></i> Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

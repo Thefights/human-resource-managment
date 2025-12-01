@@ -1,0 +1,100 @@
+﻿@using BusinessLogicLayer.Utils
+@{
+    var controllerName = ViewContext.RouteData.Values["controller"]?.ToString();
+    var actionName = ViewContext.RouteData.Values["action"]?.ToString();
+
+    var route = $"/{controllerName}/{actionName}";
+    controllerName = controllerName.SplitCamelCaseWord();
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>@ViewData["Title"]</title>
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.6/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-4Q6Gf2aSP4eDXB8Miphtr37CMZZQ5oXLH2yaXMJ2w8e2ZtHTl7GptT4jmndRuHDT"
+          crossorigin="anonymous" />
+    <link rel="stylesheet" href="~/css/index.css" />
+    <link rel="stylesheet" href="~/css/dashboard.css" />
+</head>
+<body>
+    <div class="dashboard-container">
+        <!---------------------------------- sidebar ---------------------------------->
+        <aside class="sidebar">
+            <!-- sidebar-header -->
+            <div class="sidebar-header">
+                @await Component.InvokeAsync("DashboardComponentHeader")
+                <i class="bi bi-layout-sidebar btn btn-outline-light" onclick="collapseSidebar()"></i>
+            </div>
+
+            <hr class="divider" />
+
+            <!-- sidebar-body -->
+            <div class="sidebar-body">
+                <div style="max-height: 100%">
+                    @await Component.InvokeAsync("DashboardComponent")
+                </div>
+            </div>
+
+            <hr class="divider" />
+
+            <!-- sidebar-footer -->
+            <div class="sidebar-footer">
+                <a class="sidebar-item" onclick="logout()">
+                    <i class="bi-box-arrow-left sidebar-item-icon"></i>
+                    <p class="sidebar-item-text">Logout</p>
+                </a>
+            </div>
+        </aside>
+
+        <!---------------------------------- main content ---------------------------------->
+        <main class="dashboard-content">
+            <header class="dashboard-content-header">
+                <div class="dashboard-content-header-breadcrumb">
+                    <p>@controllerName</p>
+                    <p>/</p>
+                    <p>@actionName</p>
+                </div>
+                <nav class="dashboard-content-header-navigation">
+                    <i class="bi bi-chat-dots-fill btn" onclick="window.location.href='/Chat'">
+                        @if (int.TryParse(ViewData["CountUnreadMessages"]?.ToString(), out var count) && count > 0)
+                        {
+                            <span class="dashboard-content-header-navigation-notify"></span>
+                        }
+                    </i>
+                    <i class="bi bi-person-lines-fill btn" onclick="window.location.href='/Dashboard/Profile'"></i>
+                </nav>
+            </header>
+            <div class="dashboard-content-body">@RenderBody()</div>
+        </main>
+    </div>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            setActiveSidebarItemOnLoad(`@route`);
+        });
+
+        function logout() {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '@Url.Action("Logout", "Auth")';
+
+            const token = document.querySelector('input[name="__RequestVerificationToken"]');
+            if (token) {
+                form.appendChild(token.cloneNode());
+            }
+
+            document.body.appendChild(form);
+            form.submit();
+        }
+    </script>
+    <partial name="_SnackBar" />
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/dashboard.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,49 @@
+﻿@using DataAccessLayer.Models.Dishes
+@model Dish
+@{
+    ViewData["Title"] = "Dish Details";
+    Layout = "_Layout";
+}
+
+<link rel="stylesheet" href="~/css/menu-detail.css" />
+<body>
+    <div class="details-fullscreen-wrapper">
+        <!-- Header -->
+        <div class="details-header">
+            <span class="details-category">@Model.DishCategory?.Name</span>
+            <h1 class="details-title">@Model.Name</h1>
+        </div>
+        <!-- Main Content Full Width -->
+        <div class="details-main-content">
+            <!-- Image Section -->
+            <div class="details-image-section">
+                <div class="details-image-box">
+                    @if (!string.IsNullOrEmpty(Model.Image))
+                    {
+                        <img src="@Model.Image" alt="@Model.Name" />
+                    }
+                    else
+                    {
+                        <div class="details-no-image">
+                            <div class="details-no-image-icon">🍽️</div>
+                            <span class="details-no-image-text">No Image Available</span>
+                        </div>
+                    }
+                </div>
+            </div>
+            <!-- Info Section -->
+            <div class="details-info-section">
+                <div class="details-price">
+                    @Model.Price.ToString("N0") <span>USD</span>
+                </div>
+                <div class="details-desc-label">Description</div>
+                <div class="details-desc-box">
+                    @(string.IsNullOrEmpty(Model.Description) ? "No description available for this dish." : Model.Description)
+                </div>
+                <a asp-action="Index" class="details-back-btn">
+                    ← Back to List
+                </a>
+            </div>
+        </div>
+    </div>
+</body>

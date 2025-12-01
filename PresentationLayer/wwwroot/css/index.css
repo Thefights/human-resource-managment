@@ -1,0 +1,111 @@
+﻿:root {
+    --text-gray-color: #6c757d;
+    --bg-light-gray-color: #f3f8fc;
+    --bg-gray-color: #e7eaee;
+    --violet-color: #e6ebf5;
+    --bg-blue-color: #258cfb;
+    --text-white-color: #ffffff;
+    --text-gray-white-color: #ddd;
+    --divider-color: #6c757d80;
+}
+
+* {
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+html {
+    position: relative;
+    min-height: 100%;
+    font-size: 14px;
+}
+
+@media (min-width: 768px) {
+    html {
+        font-size: 16px;
+    }
+}
+
+a {
+    text-decoration: none;
+    color: #000;
+}
+
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    margin: 0;
+}
+
+.btn:focus,
+.btn:active:focus,
+.btn-link.nav-link:focus,
+.form-control:focus,
+.form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+.avatar-32 {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+}
+
+.avatar-48 {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+}
+
+.centered-div {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.divider {
+    border-top: var(--divider-color) 1px solid;
+    opacity: 1;
+    padding: 0;
+}
+
+.image-16x9 {
+    aspect-ratio: 16/9;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.max-lines-1 {
+    overflow: hidden;
+    width: 100%;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+    word-break: break-word;
+    -webkit-box-orient: vertical;
+}
+
+.max-lines-2 {
+    overflow: hidden;
+    width: 100%;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    word-break: break-word;
+    -webkit-box-orient: vertical;
+}
+
+.max-lines-3 {
+    overflow: hidden;
+    width: 100%;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    word-break: break-word;
+    -webkit-box-orient: vertical;
+}

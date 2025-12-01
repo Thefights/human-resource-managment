@@ -1,0 +1,61 @@
+﻿@model DataAccessLayer.Models.UserAttendances.OvertimeRequest
+@{
+    ViewBag.Title = "Edit Overtime Request";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Edit Overtime Request</h4>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Edit" method="post">
+                        <div class="mb-3">
+                            <label asp-for="UserId" class="form-label">UserId</label>
+                            <input asp-for="UserId" class="form-control" type="number" readonly />
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Id" class="form-label">ID</label>
+                            <input asp-for="Id" class="form-control" type="number" readonly />
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="OverTimeDate" class="form-label">OverTimeDate</label>
+                            <input asp-for="OverTimeDate" class="form-control" type="date" readonly />
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="StartTime" class="form-label">StartTime</label>
+                            <input asp-for="StartTime" class="form-control" type="time" asp-format="{0:HH:mm}" value="@Model.StartTime.ToString("HH:mm")" readonly />
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="EndTime" class="form-label">EndTime</label>
+                            <input asp-for="EndTime" class="form-control" type="time" asp-format="{0:HH:mm}" value="@Model.EndTime.ToString("HH:mm")" readonly />
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Reason" class="form-label">Reason</label>
+                            <input asp-for="Reason" class="form-control" type="text" readonly />
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="OvertimeStatus" class="form-label"></label>
+                            <select asp-for="OvertimeStatus" asp-items="@ViewData["OvertimeRequestStatus"] as SelectList" class="form-control"></select>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="Index" class="btn btn-secondary">Back</a>
+                            <button type="submit" class="btn btn-success">Save</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+

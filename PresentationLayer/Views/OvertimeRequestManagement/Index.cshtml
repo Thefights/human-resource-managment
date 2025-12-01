@@ -1,0 +1,36 @@
+﻿@using DataAccessLayer.Models.UserAttendances  
+@using DataAccessLayer.Commons.Enums
+@model List<OvertimeRequest>  
+@{  
+    ViewData["Title"] = "Overtime Request Management";  
+}  
+
+<h2 class="mb-4">Overtime Request List</h2>  
+<table class="table table-bordered table-striped table-hover">  
+    <thead>  
+        <tr>  
+            <th>OverTimeDate</th>  
+            <th>StartTime</th>  
+            <th>EndTime</th>  
+            <th>Reason</th>  
+            <th>OvertimeStatus</th>  
+            <th>Actions</th>  
+        </tr>  
+    </thead>  
+    <tbody>  
+        @foreach (var entity in Model.Where(e => e.OvertimeStatus == OvertimeRequestStatusEnum.Pending))  
+        {  
+            <tr>  
+                <td>@entity.OverTimeDate</td>  
+                <td>@entity.StartTime</td>  
+                <td>@entity.EndTime</td>  
+                <td>@entity.Reason</td>  
+                <td>@entity.OvertimeStatus</td>  
+                <td>  
+                    <a asp-action="Edit" asp-route-id="@entity.Id" class="btn btn-sm btn-primary">Edit</a>  
+                </td>  
+            </tr>  
+        }  
+    </tbody>  
+</table>  
+<partial name="_Pagination" />

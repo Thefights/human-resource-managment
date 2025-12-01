@@ -1,0 +1,49 @@
+﻿@model DataAccessLayer.Models.UserAttendances.WorkScheduleTemplate
+
+@{
+    ViewData["Title"] = "Create Work Schedule Template";
+    var usersList = ViewData["Users"] as SelectList;
+    var shiftsList = ViewData["Shifts"] as SelectList;
+}
+
+<h4>@ViewData["Title"]</h4>
+<hr />
+
+<form asp-action="PostCreate" method="post">
+    <div class="mb-3">
+        <label asp-for="UserId" class="form-label"></label>
+        <select asp-for="UserId" asp-items="usersList" class="form-select">
+            <option value="">-- Select employee --</option>
+        </select>
+        <span asp-validation-for="UserId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="WorkScheduleDay" class="form-label"></label>
+        <select asp-for="WorkScheduleDay" class="form-select">
+            <option value="">-- Select day --</option>
+            @foreach (var day in Enum.GetValues(typeof(DataAccessLayer.Commons.Enums.WorkScheduleDayEnum)))
+            {
+                <option value="@day">@day</option>
+            }
+        </select>
+        <span asp-validation-for="WorkScheduleDay" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="ShiftId" class="form-label"></label>
+        <select asp-for="ShiftId" asp-items="shiftsList" class="form-select">
+            <option value="">-- Select shift --</option>
+        </select>
+        <span asp-validation-for="ShiftId" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        <i class="bi bi-save"></i> Submit
+    </button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,102 @@
+﻿﻿@using DataAccessLayer.Models.Ingredients
+@model Ingredient
+@{
+    ViewData["Title"] = "Edit Ingredient";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">Edit Ingredient</h4>
+            </div>
+            <div class="card-body">
+                <form asp-action="Edit" enctype="multipart/form-data" method="post" class="d-flex flex-column gap-3">
+                    <div>
+                        <label asp-for="Id" class="form-label">ID</label>
+                        <input asp-for="Id" class="form-control" type="number" readonly />
+                    </div>
+
+                    <div>
+                        <label asp-for="Name" class="form-label">Name</label>
+                        <input asp-for="Name" class="form-control" />
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="Description" class="form-label">Description</label>
+                        <input asp-for="Description" class="form-control" />
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="Quantity" class="form-label">Quantity</label>
+                        <input asp-for="Quantity" class="form-control" />
+                        <span asp-validation-for="Quantity" class="text-danger"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="UnitOfMeasure" class="form-label">Unit Of Measure</label>
+                        <select asp-for="UnitOfMeasure" class="form-select" asp-items="ViewBag.UnitOfMeasures">
+                            <option disabled selected value="">-- Select Unit Of Measure --</option>
+                        </select>
+                        <span asp-validation-for="UnitOfMeasure" class="text-danger"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="ExpiryHours" class="form-label">ExpiryHours</label>
+                        <input asp-for="ExpiryHours" class="form-control" />
+                        <span asp-validation-for="ExpiryHours" class="text-danger"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="IngredientCategoryId" class="form-label">Ingredient Category</label>
+                        <select asp-for="IngredientCategoryId" class="form-select" asp-items="ViewBag.IngredientCategories">
+                            <option disabled selected value="">-- Select Ingredient Category --</option>
+                        </select>
+                        <span asp-validation-for="IngredientCategoryId" class="text-danger"></span>
+                    </div>
+
+                    <div>
+                        <label class="form-label">Image</label>
+                        <input class="form-control" type="file" accept="image/*" name="file" id="file">
+                        <input asp-for="Image" type="hidden" class="form-control" />
+                        <span asp-validation-for="Image" class="text-danger"></span>
+
+                        <img id="fileShow" class="img-fluid rounded mt-2 mx-auto d-block"
+                             src="@Model.Image"
+                             style="height: 200px; min-width: 200px; max-width: 100%; border: 1px solid #000"
+                             onerror="this.style.display='none';">
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Index" class="btn btn-secondary">Back</a>
+                        <button type="submit" class="btn btn-success">Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var fileInput = document.querySelector("#file");
+    var imageElement = document.querySelector("#fileShow");
+
+    fileInput.addEventListener("change", function () {
+        if (this.files && this.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                if (e.target.result) {
+                    imageElement.setAttribute("src", e.target.result);
+                    imageElement.style.display = "block";
+                } else {
+                    imageElement.style.display = "none";
+                }
+            };
+            reader.readAsDataURL(this.files[0]);
+        } else {
+            imageElement.style.display = "none";
+        }
+    });
+</script>

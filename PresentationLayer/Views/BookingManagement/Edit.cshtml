@@ -1,0 +1,123 @@
+@model DataAccessLayer.Models.Bookings.Booking
+
+@{
+    ViewData["Title"] = "Edit Booking";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">Edit Booking #@Model.Id</h4>
+            </div>
+            <div class="card-body">
+                <form asp-action="PostEdit" method="post" class="d-flex flex-column gap-3">
+                    <input asp-for="Id" type="hidden" />
+                    <input asp-for="UserId" type="hidden" />
+
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="OrderDate" class="form-label">Order Date</label>
+                                <input asp-for="OrderDate" class="form-control" type="date" />
+                                <span asp-validation-for="OrderDate" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="StartTime" class="form-label">Start Time</label>
+                                <input asp-for="StartTime" class="form-control" type="time" />
+                                <span asp-validation-for="StartTime" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="EndTime" class="form-label">End Time</label>
+                                <input asp-for="EndTime" class="form-control" type="time" />
+                                <span asp-validation-for="EndTime" class="text-danger"></span>
+                                <small class="form-text text-muted">Set when payment is confirmed.</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="TableId" class="form-label">Table</label>
+                                <select asp-for="TableId" asp-items="ViewBag.Tables" class="form-select"
+                                    id="tableSelect">
+                                    <option value="">-- Select Table --</option>
+                                </select>
+                                <span asp-validation-for="TableId" class="text-danger"></span>
+                                <div id="tableAvailability" class="mt-2"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="BookingStatus" class="form-label">Booking Status</label>
+                        <select asp-for="BookingStatus" class="form-select" asp-items="ViewBag.BookingStatuses">
+                            <option value="">Select status</option>
+                        </select>
+                        <span asp-validation-for="BookingStatus" class="text-danger"></span>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i>
+                        <strong>Note:</strong> To manage dishes for this booking, use the <a asp-action="BookingDetails"
+                            asp-route-id="@Model.Id" class="alert-link">Booking Details</a> page.
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Update Booking</button>
+                        <a asp-action="BookingDetails" asp-route-id="@Model.Id" class="btn btn-info">View Details</a>
+                        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        document.getElementById('tableSelect').addEventListener('change', function () {
+            checkTableAvailability();
+        });
+
+        document.querySelector('input[name="OrderDate"]').addEventListener('change', function () {
+            checkTableAvailability();
+        });
+
+        document.querySelector('input[name="StartTime"]').addEventListener('change', function () {
+            checkTableAvailability();
+        });
+
+        function checkTableAvailability() {
+            const tableId = document.getElementById('tableSelect').value;
+            const orderDate = document.querySelector('input[name="OrderDate"]').value;
+            const startTime = document.querySelector('input[name="StartTime"]').value;
+            const currentBookingId = @Model.Id;
+
+            if (tableId && orderDate && startTime) {
+                fetch(`/BookingManagement/CheckTableAvailability?tableId=${tableId}&orderDate=${orderDate}&startTime=${encodeURIComponent(startTime)}&excludeBookingId=${currentBookingId}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        const availabilityDiv = document.getElementById('tableAvailability');
+                        if (data.available) {
+                            availabilityDiv.innerHTML = '<span class="text-success"><i class="bi bi-check-circle"></i> Table is available</span>';
+                        } else {
+                            availabilityDiv.innerHTML = '<span class="text-danger"><i class="bi bi-x-circle"></i> Table is not available at this time</span>';
+                        }
+                    });
+            } else {
+                document.getElementById('tableAvailability').innerHTML = '';
+            }
+        }
+    </script>
+}

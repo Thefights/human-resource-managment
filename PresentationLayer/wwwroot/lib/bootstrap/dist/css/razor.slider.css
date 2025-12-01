@@ -1,0 +1,93 @@
+﻿
+.razor-slider-wrapper {
+    position: relative;
+    margin-bottom: 10px;
+}
+
+.razor-item-wrapper {
+    margin: 0;
+    padding: 0;
+    height: auto;
+    overflow: hidden;
+    list-style: none;
+}
+
+.razor-slider {
+    position: relative;
+    overflow: hidden;
+    margin: 0 auto 0 auto;
+    border-radius: 4px;
+    height: auto;
+    width: 100%;
+}
+
+
+.razor-item {
+    position: relative;
+    display: block;
+    float: left;
+    margin: 0;
+    padding: 0;
+    max-width: 100%;
+    height: auto;
+    background: #fff;
+    text-align: center;
+}
+
+    .razor-item img, .razor-item iframe {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        margin: auto auto;
+    }
+
+.razor-indicator-wrapper {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    z-index: 15;
+    width: 60%;
+    padding-left: 0;
+    margin-left: -30%;
+    text-align: center;
+    list-style: none;
+}
+
+    .razor-indicator-wrapper .razor-indicator {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        margin: 1px;
+        text-indent: -99999999px;
+        cursor: pointer;
+        background-color: #000\9;
+        background-color: rgba(0,0,0,0);
+        border: 1px solid #fff;
+        border-radius: 10px;
+    }
+
+    .razor-indicator-wrapper .razor-indicator-active {
+        width: 12px;
+        height: 12px;
+        margin: 0;
+        background-color: #fff;
+    }
+
+.razor-slider {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    height: 400px;
+}
+
+    .razor-slider li {
+        list-style: none;
+        height: 100%;
+    }
+
+    .razor-slider img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }

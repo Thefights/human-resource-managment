@@ -1,0 +1,45 @@
+﻿@model DataAccessLayer.Models.UserAttendances.WorkSchedule
+
+@{
+    ViewData["Title"] = "Create a work schedule";
+    var usersList = ViewData["Users"] as SelectList;
+}
+
+<h4>@ViewData["Title"]</h4>
+<hr />
+
+<form asp-action="PostCreate" method="post">
+    <div class="mb-3">
+        <label asp-for="UserId"></label>
+        <select asp-for="UserId" asp-items="@(ViewData["Users"] as SelectList)" class="form-select">
+            <option value="">-- Select employee --</option>
+        </select>
+        <span asp-validation-for="UserId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="WorkDate" class="form-label"></label>       
+        <input asp-for="WorkDate" class="form-control" type="date"
+               min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="WorkDate" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="ShiftId" class="form-label"></label>
+        <select asp-for="ShiftId"
+                asp-items="@(ViewData["Shifts"] as SelectList)"
+                class="form-select">
+            <option value="">-- Select shift --</option>
+        </select>
+        <span asp-validation-for="ShiftId" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        <i class="bi bi-save"></i> Submit
+    </button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

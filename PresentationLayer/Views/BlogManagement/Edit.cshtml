@@ -1,0 +1,138 @@
+﻿@using DataAccessLayer.Models
+@using DataAccessLayer.Commons.Enums
+@using BusinessLogicLayer.Utils
+@model Blog
+@{
+	ViewData["Title"] = "Edit Blog";
+}
+<div class="row justify-content-center">
+	<div class="col-md-8">
+		<div class="card shadow-sm">
+			<div class="card-header bg-warning text-dark">
+				<h4 class="mb-0">Edit Blog</h4>
+			</div>
+			<div class="card-body">
+				<form asp-action="Edit" method="post" enctype="multipart/form-data" class="d-flex flex-column gap-3">
+					<input type="hidden" asp-for="Id" />
+					<div>
+						<label asp-for="Title" class="form-label">Title</label>
+						<input asp-for="Title" class="form-control" />
+						<span asp-validation-for="Title" class="text-danger"></span>
+					</div>
+					<div>
+						<label asp-for="Content" class="form-label">Content</label>
+						<textarea asp-for="Content" class="form-control" id="ContentEditor" rows="10">@Model.Content</textarea>
+						<span asp-validation-for="Content" class="text-danger"></span>
+					</div>
+					<div>
+						<label asp-for="BlogType" class="form-label">Blog Type</label>
+						<select asp-for="BlogType" asp-items="ViewBag.BlogTypes" class="form-select">
+							<option disabled selected value="">-- Select Type --</option>
+						</select>
+						<span asp-validation-for="BlogType" class="text-danger"></span>
+					</div>
+					<div>
+						<label asp-for="PublicationDate" class="form-label">Publication Date</label>
+						<input asp-for="PublicationDate" class="form-control" type="datetime-local"
+							   value="@Model.PublicationDate.ToString("yyyy-MM-ddTHH:mm")" />
+						<span asp-validation-for="PublicationDate" class="text-danger"></span>
+					</div>
+					<div>
+						<label class="form-label">Image</label>
+						<input class="form-control" type="file" accept="image/*" name="file" id="file">
+						<input asp-for="Image" type="hidden" class="form-control" />
+						<span asp-validation-for="Image" class="text-danger"></span>
+
+						<img id="fileShow" class="img-fluid rounded mt-2 mx-auto d-block"
+							 src="@Model.Image"
+							 style="height: 200px; min-width: 200px; max-width: 100%; border: 1px solid #000"
+							 onerror="this.style.display='none';">
+					</div>
+					<div class="d-flex justify-content-between">
+						<a asp-action="Index" class="btn btn-secondary">Back</a>
+						<button type="submit" class="btn btn-warning">Update</button>
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+</div>
+@section Scripts {
+	<partial name="_ValidationScriptsPartial" />
+	<script src="https://cdn.ckeditor.com/4.22.1/standard-all/ckeditor.js"></script>
+	<script>
+		var fileInput = document.querySelector("#file");
+		var imageElement = document.querySelector("#fileShow");
+		fileInput.addEventListener("change", function () {
+			if (this.files && this.files[0]) {
+				var reader = new FileReader();
+				reader.onload = function (e) {
+					if (e.target.result) {
+						imageElement.setAttribute("src", e.target.result);
+						imageElement.style.display = "block";
+					} else {
+						imageElement.style.display = "none";
+					}
+				};
+				reader.readAsDataURL(this.files[0]);
+			} else {
+				imageElement.style.display = "none";
+			}
+		});
+	</script>
+	<script>
+		CKEDITOR.addCss('figure[class*=easyimage-gradient]::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; right: 0; }' +
+		  'figure[class*=easyimage-gradient] figcaption { position: relative; z-index: 2; }' +
+		  '.easyimage-gradient-1::before { background-image: linear-gradient( 135deg, rgba( 115, 110, 254, 0 ) 0%, rgba( 66, 174, 234, .72 ) 100% ); }' +
+		  '.easyimage-gradient-2::before { background-image: linear-gradient( 135deg, rgba( 115, 110, 254, 0 ) 0%, rgba( 228, 66, 234, .72 ) 100% ); }');
+		CKEDITOR.replace('ContentEditor', {
+			versionCheck: false,
+			extraPlugins: 'easyimage',
+			removePlugins: 'image',
+			removeDialogTabs: 'link:advanced',
+			toolbar: [
+				{ name: 'document', items: ['Undo', 'Redo'] },
+				{ name: 'styles', items: ['Format'] },
+				{ name: 'basicstyles', items: ['Bold', 'Italic', 'Strike', '-', 'RemoveFormat'] },
+				{ name: 'paragraph', items: ['NumberedList', 'BulletedList'] },
+				{ name: 'links', items: ['Link', 'Unlink'] },
+				{ name: 'insert', items: ['EasyImageUpload'] }
+			],
+			height: 630,
+			cloudServices_uploadUrl: 'https://33333.cke-cs.com/easyimage/upload/',
+			cloudServices_tokenUrl: 'https://33333.cke-cs.com/token/dev/ijrDsqFix838Gh3wGO3F77FSW94BwcLXprJ4APSp3XQ26xsUHTi0jcb1hoBt',
+			easyimage_styles: {
+				gradient1: {
+					group: 'easyimage-gradients',
+					attributes: { 'class': 'easyimage-gradient-1' },
+					label: 'Blue Gradient',
+					icon: 'https://ckeditor.com/docs/ckeditor4/4.25.1-lts/examples/assets/easyimage/icons/gradient1.png',
+					iconHiDpi: 'https://ckeditor.com/docs/ckeditor4/4.25.1-lts/examples/assets/easyimage/icons/hidpi/gradient1.png'
+				},
+				gradient2: {
+					group: 'easyimage-gradients',
+					attributes: { 'class': 'easyimage-gradient-2' },
+					label: 'Pink Gradient',
+					icon: 'https://ckeditor.com/docs/ckeditor4/4.25.1-lts/examples/assets/easyimage/icons/gradient2.png',
+					iconHiDpi: 'https://ckeditor.com/docs/ckeditor4/4.25.1-lts/examples/assets/easyimage/icons/hidpi/gradient2.png'
+				},
+				noGradient: {
+					group: 'easyimage-gradients',
+					attributes: { 'class': 'easyimage-no-gradient' },
+					label: 'No Gradient',
+					icon: 'https://ckeditor.com/docs/ckeditor4/4.25.1-lts/examples/assets/easyimage/icons/nogradient.png',
+					iconHiDpi: 'https://ckeditor.com/docs/ckeditor4/4.25.1-lts/examples/assets/easyimage/icons/hidpi/nogradient.png'
+				}
+			},
+			easyimage_toolbar: [
+				'EasyImageFull',
+				'EasyImageSide',
+				'EasyImageGradient1',
+				'EasyImageGradient2',
+				'EasyImageNoGradient',
+				'EasyImageAlt'
+			],
+			removeButtons: 'PasteFromWord'
+		});
+	</script>
+}

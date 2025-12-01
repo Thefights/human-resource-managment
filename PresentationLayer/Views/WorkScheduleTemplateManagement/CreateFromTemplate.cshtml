@@ -1,0 +1,44 @@
+﻿@{
+    ViewData["Title"] = "Generate Schedule from Template";
+    int currentYear = DateTime.Now.Year;
+
+    int currentWeek = System.Globalization.ISOWeek.GetWeekOfYear(DateTime.Today);
+
+    var weekRanges = new List<(int WeekNumber, DateTime StartDate, DateTime EndDate)>();
+    for (int i = 0; i < 3; i++)
+    {
+        int week = currentWeek + i;
+        var startOfWeek = System.Globalization.ISOWeek.ToDateTime(currentYear, week, DayOfWeek.Monday);
+        var endOfWeek = startOfWeek.AddDays(6);
+        weekRanges.Add((week, startOfWeek, endOfWeek));
+        
+    }
+}
+
+<h2>Generate Schedule from Template</h2>
+
+<form asp-action="GenerateFromTemplate" method="post">
+    <input type="hidden" name="templateId" value="@ViewBag.TemplateId" />
+
+    <div class="form-group">
+        <label for="year">Select Year</label>
+        <select name="year" class="form-control">
+            <option value="@currentYear" selected>@currentYear</option>
+        </select>
+    </div>
+
+    <div class="form-group mt-2">
+        <label for="weekNumber">Select Week (Date range)</label>
+        <select name="weekNumber" class="form-control" required>
+            @foreach (var week in weekRanges)
+            {
+                <option value="@week.WeekNumber">
+                    @week.StartDate.ToString("dd/MM/yyyy") - @week.EndDate.ToString("dd/MM/yyyy")
+                </option>
+            }
+        </select>
+    </div>
+
+    <button type="submit" class="btn btn-primary mt-3">Generate Schedule</button>
+    <a asp-action="Index" class="btn btn-secondary mt-3">Cancel</a>
+</form>

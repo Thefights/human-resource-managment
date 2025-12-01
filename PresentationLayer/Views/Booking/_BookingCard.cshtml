@@ -1,0 +1,100 @@
+@using DataAccessLayer.Models.Bookings
+@using DataAccessLayer.Commons.Enums
+@using BusinessLogicLayer.Utils
+@model Booking
+
+<div class="card booking-card h-100 @(Model.BookingStatus switch {
+    BookingStatusEnum.OnBoarding => "border-warning",
+    BookingStatusEnum.Confirmed => "border-primary",
+    BookingStatusEnum.Cancelled => "border-danger",
+    BookingStatusEnum.Completed => "border-success",
+    _ => "border-secondary"
+})">
+    <div class="card-header d-flex justify-content-between align-items-center @(Model.BookingStatus switch {
+        BookingStatusEnum.OnBoarding => "bg-warning text-dark",
+        BookingStatusEnum.Confirmed => "bg-primary text-white",
+        BookingStatusEnum.Cancelled => "bg-danger text-white",
+        BookingStatusEnum.Completed => "bg-success text-white",
+        _ => "bg-secondary text-white"
+    })">
+        <span class="fw-bold">#@Model.Id - Table @Model.Table?.Number</span>
+        <small>@Model.StartTime.ToString("HH:mm")</small>
+    </div>
+    <div class="card-body">
+        <div class="row mb-2">
+            <div class="col-6">
+                <small class="text-muted">Customer</small><br>
+                <span class="fw-semibold">@Model.User?.Name</span>
+            </div>
+            <div class="col-6">
+                <small class="text-muted">Date</small><br>
+                <span>@Model.OrderDate.ToString("MMM dd")</span>
+            </div>
+        </div>
+        
+        @if (Model.BookingDetails.Any())
+        {
+            <div class="mb-3">
+                <small class="text-muted">Dishes Progress</small>
+                <div class="row g-1 mt-1">
+                    @{
+                        var orderedCount = Model.BookingDetails.Count(bd => bd.BookingDetailStatus == BookingDetailStatusEnum.Ordered);
+                        var cookingCount = Model.BookingDetails.Count(bd => bd.BookingDetailStatus == BookingDetailStatusEnum.InCooking);
+                        var readyCount = Model.BookingDetails.Count(bd => bd.BookingDetailStatus == BookingDetailStatusEnum.Ready);
+                        var servedCount = Model.BookingDetails.Count(bd => bd.BookingDetailStatus == BookingDetailStatusEnum.Served);
+                        var totalDishes = Model.BookingDetails.Count();
+                    }
+                    
+                    @if (orderedCount > 0)
+                    {
+                        <div class="col-3">
+                            <span class="badge bg-warning text-dark w-100" title="@orderedCount dishes ordered">
+                                <i class="bi bi-clock"></i><br>@orderedCount
+                            </span>
+                        </div>
+                    }
+                    @if (cookingCount > 0)
+                    {
+                        <div class="col-3">
+                            <span class="badge bg-info w-100" title="@cookingCount dishes cooking">
+                                <i class="bi bi-fire"></i><br>@cookingCount
+                            </span>
+                        </div>
+                    }
+                    @if (readyCount > 0)
+                    {
+                        <div class="col-3">
+                            <span class="badge bg-primary w-100" title="@readyCount dishes ready">
+                                <i class="bi bi-check-circle"></i><br>@readyCount
+                            </span>
+                        </div>
+                    }
+                    @if (servedCount > 0)
+                    {
+                        <div class="col-3">
+                            <span class="badge bg-success w-100" title="@servedCount dishes served">
+                                <i class="bi bi-check-all"></i><br>@servedCount
+                            </span>
+                        </div>
+                    }
+                </div>
+                <small class="text-muted">Total: @totalDishes dishes</small>
+            </div>
+        }
+        
+        <div class="d-flex justify-content-between align-items-center">
+            <span class="text-success fw-bold">@Model.GetTotalBookingPrice().ToString("C")</span>
+            <div class="btn-group btn-group-sm">
+                <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-primary">
+                    <i class="bi bi-eye"></i>
+                </a>
+                @if (Model.BookingStatus == BookingStatusEnum.Confirmed && Model.BookingDetails.Any(bd => bd.BookingDetailStatus != BookingDetailStatusEnum.Served))
+                {
+                    <span class="badge bg-danger position-absolute top-0 start-100 translate-middle p-1">
+                        <i class="bi bi-exclamation"></i>
+                    </span>
+                }
+            </div>
+        </div>
+    </div>
+</div>

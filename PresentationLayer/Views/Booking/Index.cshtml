@@ -1,0 +1,362 @@
+﻿@using DataAccessLayer.Models.Bookings
+@using DataAccessLayer.Commons.Enums
+@using BusinessLogicLayer.Utils
+@model List<Booking>
+
+@{
+    ViewData["Title"] = "Chef - Booking Management";
+
+    var currentYear = ViewData["CurrentYear"] as int? ?? DateTime.Now.Year;
+    var currentWeek = ViewData["CurrentWeek"] as int? ?? System.Globalization.ISOWeek.GetWeekOfYear(DateTime.Today);
+    var filterType = ViewData["FilterType"]?.ToString() ?? "today";
+    var maxWeek = ViewData["MaxWeek"] as int? ?? System.Globalization.ISOWeek.GetWeeksInYear(currentYear);
+
+    var jan1 = new DateTime(currentYear, 1, 1);
+    var daysOffset = DayOfWeek.Monday - jan1.DayOfWeek;
+    var firstMonday = jan1.AddDays(daysOffset);
+    var weekStartDate = firstMonday.AddDays((currentWeek - 1) * 7);
+}
+
+<partial name="_SnackBar" />
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h2 class="mb-0"><i class="bi bi-clipboard-check"></i> Chef - Booking Management</h2>
+            <p class="text-muted">Manage and track dish preparation status for all bookings</p>
+        </div>
+    </div>
+
+    <!-- Filter Controls -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h6 class="mb-0"><i class="bi bi-funnel"></i> Time Filters</h6>
+        </div>
+        <div class="card-body">
+            <form method="get" id="filterForm" class="row g-3">
+                <div class="col-md-2">
+                    <label class="form-label">Filter Type</label>
+                    <select name="filterType" id="filterTypeSelect" class="form-select">
+                        <option value="today" selected="@(filterType == "today")">Today</option>
+                        <option value="week" selected="@(filterType == "week")">Week</option>
+                        <option value="year" selected="@(filterType == "year")">Year</option>
+                        <option value="all" selected="@(filterType == "all")">All</option>
+                    </select>
+                </div>
+                <div class="col-md-2" id="yearFilterContainer"
+                    style="display: @(filterType == "week" || filterType == "year" ? "block" : "none")">
+                    <label class="form-label">Year</label>
+                    <select name="year" id="yearFilter" class="form-select">
+                        @for (int y = currentYear - 2; y <= currentYear + 1; y++)
+                        {
+                            <option value="@y" selected="@(y == currentYear)">@y</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2" id="weekFilterContainer"
+                    style="display: @(filterType == "week" ? "block" : "none")">
+                    <label class="form-label">Week</label>
+                    <select name="week" id="weekFilter" class="form-select">
+                        @for (int w = 1; w <= maxWeek; w++)
+                        {
+                            <option value="@w" selected="@(w == currentWeek)">Week @w</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary me-2">
+                        <i class="bi bi-search"></i> Filter
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary" onclick="goToToday()">
+                        <i class="bi bi-calendar-day"></i> Today
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Current Filter Display -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">
+                <i class="bi bi-calendar-week"></i>
+                @switch (filterType)
+                {
+                    case "today":
+                        <span>Today's Bookings - @DateTime.Now.ToString("MMM dd, yyyy")</span>
+                        break;
+                    case "week":
+                        <span>Week @currentWeek, @currentYear - (@weekStartDate.ToString("MMM dd") -
+                            @weekStartDate.AddDays(6).ToString("MMM dd, yyyy"))</span>
+                        break;
+                    case "year":
+                        <span>Year @currentYear Bookings</span>
+                        break;
+                    default:
+                        <span>All Bookings</span>
+                        break;
+                }
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="row mb-3">
+                <div class="col-md-9">
+                    <div id="booking-list">
+                        @if (Model.Any())
+                        {
+                            <!-- View Toggle -->
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div>
+                                    <small class="text-muted">Found @Model.Count booking(s)</small>
+                                </div>
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <input type="radio" class="btn-check" name="viewMode" id="tableView" autocomplete="off"
+                                        checked>
+                                    <label class="btn btn-outline-primary" for="tableView">
+                                        <i class="bi bi-table"></i> Table
+                                    </label>
+
+                                    <input type="radio" class="btn-check" name="viewMode" id="cardView" autocomplete="off">
+                                    <label class="btn btn-outline-primary" for="cardView">
+                                        <i class="bi bi-grid"></i> Cards
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Table View -->
+                            <div id="table-container">
+                                <partial name="_BookingList" model="Model" />
+                            </div>
+
+                            <!-- Card View -->
+                            <div id="card-container" style="display: none;">
+                                <div class="row g-3">
+                                    @foreach (var booking in Model)
+                                    {
+                                        <div class="col-md-6 col-lg-4">
+                                            <partial name="_BookingCard" model="booking" />
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="text-center py-5">
+                                <i class="bi bi-calendar-x text-muted" style="font-size: 3rem;"></i>
+                                <h5 class="text-muted mt-3">No bookings found</h5>
+                                <p class="text-muted">There are no bookings for the selected time period.</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Statistics Sidebar -->
+                <div class="col-md-3">
+                    <div class="card bg-light">
+                        <div class="card-header bg-primary text-white">
+                            <h6 class="mb-0"><i class="bi bi-graph-up"></i> Quick Stats</h6>
+                        </div>
+                        <div class="card-body">
+                            @if (Model.Any())
+                            {
+                                var totalBookings = Model.Count;
+                                var confirmedBookings = Model.Count(b => b.BookingStatus == BookingStatusEnum.Confirmed);
+                                var completedBookings = Model.Count(b => b.BookingStatus == BookingStatusEnum.Completed);
+                                var totalDishes = Model.SelectMany(b => b.BookingDetails).Count();
+                                var dishesReady = Model.SelectMany(b => b.BookingDetails).Count(bd => bd.BookingDetailStatus
+                                == BookingDetailStatusEnum.Ready);
+                                var dishesCooking = Model.SelectMany(b => b.BookingDetails).Count(bd =>
+                                bd.BookingDetailStatus == BookingDetailStatusEnum.InCooking);
+                                var dishesOrdered = Model.SelectMany(b => b.BookingDetails).Count(bd =>
+                                bd.BookingDetailStatus == BookingDetailStatusEnum.Ordered);
+
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between">
+                                        <span>Total Bookings</span>
+                                        <span class="fw-bold">@totalBookings</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between">
+                                        <span>Active</span>
+                                        <span class="fw-bold text-primary">@confirmedBookings</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between">
+                                        <span>Completed</span>
+                                        <span class="fw-bold text-success">@completedBookings</span>
+                                    </div>
+                                </div>
+
+                                <hr>
+
+                                <div class="mb-3">
+                                    <h6 class="text-muted">Kitchen Status</h6>
+                                    @if (totalDishes > 0)
+                                    {
+                                        <div class="mb-2">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <span class="badge bg-warning text-dark">Ordered</span>
+                                                <span class="fw-bold">@dishesOrdered</span>
+                                            </div>
+                                        </div>
+                                        <div class="mb-2">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <span class="badge bg-info">Cooking</span>
+                                                <span class="fw-bold">@dishesCooking</span>
+                                            </div>
+                                        </div>
+                                        <div class="mb-2">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <span class="badge bg-primary">Ready</span>
+                                                <span class="fw-bold">@dishesReady</span>
+                                            </div>
+                                        </div>
+                                        <small class="text-muted">Total dishes: @totalDishes</small>
+                                    }
+                                    else
+                                    {
+                                        <p class="text-muted">No dishes to prepare</p>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <p class="text-muted">No data available</p>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function goToToday() {
+            document.getElementById('filterTypeSelect').value = 'today';
+            showHideFilters('today');
+            document.getElementById('filterForm').submit();
+        }
+
+        function goToCurrentWeek() {
+            const today = new Date();
+            const currentYear = today.getFullYear();
+            const currentWeek = getWeekNumber(today);
+
+            document.getElementById('filterTypeSelect').value = 'week';
+            document.getElementById('yearFilter').value = currentYear;
+            document.getElementById('weekFilter').value = currentWeek;
+
+            showHideFilters('week');
+            document.getElementById('filterForm').submit();
+        }
+
+        function getWeekNumber(date) {
+            const firstDayOfYear = new Date(date.getFullYear(), 0, 1);
+            const pastDaysOfYear = (date - firstDayOfYear) / 86400000;
+            return Math.ceil((pastDaysOfYear + firstDayOfYear.getDay() + 1) / 7);
+        }
+
+        function showHideFilters(filterType) {
+            const yearContainer = document.getElementById('yearFilterContainer');
+            const weekContainer = document.getElementById('weekFilterContainer');
+
+            switch (filterType) {
+                case 'week':
+                    yearContainer.style.display = 'block';
+                    weekContainer.style.display = 'block';
+                    break;
+                case 'year':
+                    yearContainer.style.display = 'block';
+                    weekContainer.style.display = 'none';
+                    break;
+                default:
+                    yearContainer.style.display = 'none';
+                    weekContainer.style.display = 'none';
+                    break;
+            }
+        }
+
+        // Auto-submit form when filters change
+        document.getElementById('filterTypeSelect').addEventListener('change', function () {
+            showHideFilters(this.value);
+            document.getElementById('filterForm').submit();
+        });
+
+        document.getElementById('yearFilter').addEventListener('change', function () {
+            updateWeekOptions();
+            document.getElementById('filterForm').submit();
+        });
+
+        document.getElementById('weekFilter').addEventListener('change', function () {
+            document.getElementById('filterForm').submit();
+        });
+
+        function updateWeekOptions() {
+            const year = parseInt(document.getElementById('yearFilter').value);
+            const weekSelect = document.getElementById('weekFilter');
+            const weeksInYear = getWeeksInYear(year);
+
+            weekSelect.innerHTML = '';
+            for (let w = 1; w <= weeksInYear; w++) {
+                const option = document.createElement('option');
+                option.value = w;
+                option.textContent = `Week ${w}`;
+                weekSelect.appendChild(option);
+            }
+        }
+
+        function getWeeksInYear(year) {
+            const dec31 = new Date(year, 11, 31);
+            const jan1 = new Date(year, 0, 1);
+            return Math.ceil(((dec31 - jan1) / 86400000 + jan1.getDay() + 1) / 7);
+        }
+
+        // Initialize filter visibility on page load
+        document.addEventListener('DOMContentLoaded', function () {
+            showHideFilters('@filterType');
+
+            // Handle view mode toggle
+            const tableViewBtn = document.getElementById('tableView');
+            const cardViewBtn = document.getElementById('cardView');
+            const tableContainer = document.getElementById('table-container');
+            const cardContainer = document.getElementById('card-container');
+
+            if (tableViewBtn && cardViewBtn && tableContainer && cardContainer) {
+                tableViewBtn.addEventListener('change', function () {
+                    if (this.checked) {
+                        tableContainer.style.display = 'block';
+                        cardContainer.style.display = 'none';
+                    }
+                });
+
+                cardViewBtn.addEventListener('change', function () {
+                    if (this.checked) {
+                        tableContainer.style.display = 'none';
+                        cardContainer.style.display = 'block';
+                    }
+                });
+            }
+        });
+    </script>
+}
+
+<style>
+    .booking-card {
+        transition: all 0.2s ease;
+    }
+
+    .booking-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .status-badge {
+        font-size: 0.8rem;
+        line-height: 1.4;
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: rgba(0, 0, 0, 0.02);
+    }
+</style>

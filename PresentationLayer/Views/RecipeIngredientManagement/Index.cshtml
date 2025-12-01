@@ -1,0 +1,136 @@
+﻿@using DataAccessLayer.Models.Dishes
+@using DataAccessLayer.Models.Ingredients
+@model List<RecipeIngredient>
+
+@{
+    ViewData["Title"] = "Manage Recipe";
+    var dish = ViewData["Dish"] as Dish;
+    var allIngredients = ViewData["AllIngredients"] as List<Ingredient>;
+}
+
+<h2 class="mb-4">Manage Recipe for <strong>@dish?.Name</strong></h2>
+
+<form asp-action="Manage" method="post">
+    <input type="hidden" name="dishId" value="@dish?.Id" />
+
+    <table class="table" id="ingredientTable">
+        <thead>
+            <tr>
+                <th>Ingredient</th>
+                <th>Quantity</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (int i = 0; i < Model.Count; i++)
+            {
+                <tr>
+                    <td>
+                        <input type="hidden" name="ingredients[@i].DishId" value="@Model[i].DishId" />
+                        <select name="ingredients[@i].IngredientId" class="form-select" required>
+                            <option disabled value="">-- Select Ingredient --</option>
+                            @foreach (var ing in allIngredients)
+                            {
+                                var isSelected = ing.Id == Model[i].IngredientId;
+                                <option value="@ing.Id" selected="@(isSelected ? "selected" : null)">@ing.Name</option>
+                            }
+                        </select>
+                    </td>
+                    <td>
+                        <input type="number" name="ingredients[@i].IngredientQuantity" value="@Model[i].IngredientQuantity" class="form-control" step="0.01" required />
+                    </td>
+                    <td>
+                        <button type="button" class="btn btn-danger btn-sm" onclick="removeRow(this)">Remove</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <button type="button" class="btn btn-secondary mb-3" onclick="addRow()">+ Add Ingredient</button>
+    <br />
+    <button type="submit" class="btn btn-primary">Save</button>
+</form>
+
+<div class="modal fade" id="ingredientModal" tabindex="-1" aria-labelledby="ingredientModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="ingredientModalLabel">Notification</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                All ingredients have been added.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">OK</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let index = @Model.Count;
+
+        const allIngredients = [
+        @foreach (var ing in allIngredients)
+        {
+            <text>{ id: @ing.Id, name: "@ing.Name" },</text>
+        }
+        ];
+
+        function addRow() {
+            const unselected = Array.from(document.querySelectorAll('select[name^="ingredients"]'))
+                .some(select => select.value === "");
+
+            if (unselected) {
+                document.querySelector('#ingredientModal .modal-body').innerText = "Please select an ingredient before adding a new row.";
+                const modal = new bootstrap.Modal(document.getElementById('ingredientModal'));
+                modal.show();
+                return;
+            }
+
+            const selectedIds = Array.from(document.querySelectorAll('select[name^="ingredients"]'))
+                .map(select => select.value)
+                .filter(val => val !== "");
+
+            const availableIngredients = allIngredients.filter(ing => !selectedIds.includes(ing.id.toString()));
+
+            if (availableIngredients.length === 0) {
+                document.querySelector('#ingredientModal .modal-body').innerText = "All ingredients have been added.";
+                const modal = new bootstrap.Modal(document.getElementById('ingredientModal'));
+                modal.show();
+                return;
+            }
+
+            const table = document.getElementById("ingredientTable").getElementsByTagName("tbody")[0];
+            const row = table.insertRow();
+
+            const selectHtml = availableIngredients.map(ing =>
+                `<option value="${ing.id}">${ing.name}</option>`
+            ).join("");
+
+            row.innerHTML = `
+                <td>
+                    <input type="hidden" name="ingredients[${index}].DishId" value="@dish?.Id" />
+                    <select name="ingredients[${index}].IngredientId" class="form-select" required>
+                        <option disabled selected value="">-- Select Ingredient --</option>
+                        ${selectHtml}
+                    </select>
+                </td>
+                <td>
+                    <input type="number" name="ingredients[${index}].IngredientQuantity" class="form-control" step="0.01" required />
+                </td>
+                <td>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="removeRow(this)">Remove</button>
+                </td>`;
+            index++;
+        }
+
+        function removeRow(button) {
+            const row = button.closest('tr');
+            row.remove();
+        }
+    </script>
+}
